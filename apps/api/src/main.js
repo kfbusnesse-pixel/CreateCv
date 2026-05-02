@@ -132,8 +132,8 @@ async function initStripe() {
 
 await initStripe();
 
-app.listen(port, () => {
-        logger.info(`🚀 CurriculAI server running on http://localhost:${port}`);
+app.listen(port, '0.0.0.0', () => {
+        logger.info(`🚀 CurriculAI server running on port ${port}`);
 });
 
 export default app;

@@ -18,10 +18,6 @@ author = "agent"
 task = "workflow.run"
 args = "Start application"
 
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "Start Mobile"
-
 [[workflows.workflow]]
 name = "Start application"
 author = "agent"
@@ -33,18 +29,6 @@ outputType = "webview"
 task = "shell.exec"
 args = "./node_modules/.bin/concurrently --kill-others --raw \"npm run dev --prefix apps/web\" \"npm run dev --prefix apps/api\""
 waitForPort = 5000
-
-[[workflows.workflow]]
-name = "Start Mobile"
-author = "agent"
-
-[workflows.workflow.metadata]
-outputType = "console"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "cd apps/mobile && EXPO_PUBLIC_API_URL=http://localhost:3001 /home/runner/workspace/node_modules/.bin/expo start --web --port 8080"
-waitForPort = 8080
 
 [[ports]]
 localPort = 3001
@@ -60,5 +44,5 @@ externalPort = 8080
 
 [deployment]
 deploymentTarget = "autoscale"
-run = ["bash", "-c", "NODE_ENV=production PORT=5000 node apps/api/src/main.js"]
+run = ["bash", "-c", "NODE_ENV=production node apps/api/src/main.js"]
 build = ["bash", "-c", "npm run build --prefix apps/web"]
