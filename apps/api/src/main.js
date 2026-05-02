@@ -81,18 +81,16 @@ app.use(express.urlencoded({ extended: true, limit: BodyLimit }));
 app.use('/api', routes());
 app.use('/hcgi/api', routes());
 
-// In production: serve the built React frontend
-if (isProd) {
-        const staticPath = path.resolve(__dirname, '../../../dist/apps/web');
-        if (fs.existsSync(staticPath)) {
-                app.use(express.static(staticPath));
-                app.get(/^\/(?!api(?:\/|$)|hcgi(?:\/|$)).*/, (req, res) => {
-                        res.sendFile(path.join(staticPath, 'index.html'));
-                });
-                logger.info(`Serving static files from ${staticPath}`);
-        } else {
-                logger.warn('Static build not found. Run: npm run build --prefix apps/web');
-        }
+// Serve the built React frontend whenever the dist exists (production)
+const staticPath = path.resolve(__dirname, '../../../dist/apps/web');
+if (fs.existsSync(staticPath)) {
+        app.use(express.static(staticPath));
+        app.get(/^\/(?!api(?:\/|$)|hcgi(?:\/|$)).*/, (req, res) => {
+                res.sendFile(path.join(staticPath, 'index.html'));
+        });
+        logger.info(`Serving static files from ${staticPath}`);
+} else if (isProd) {
+        logger.warn('Static build not found. Run: npm run build --prefix apps/web');
 }
 
 app.use(errorMiddleware);
