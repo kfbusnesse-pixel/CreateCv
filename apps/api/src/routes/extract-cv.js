@@ -3,8 +3,7 @@ import multer from 'multer';
 import OpenAI from 'openai';
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
-const _pdfParseModule = require('pdf-parse');
-const pdfParse = _pdfParseModule.default || _pdfParseModule;
+const pdfParse = require('pdf-parse');
 import logger from '../utils/logger.js';
 
 const extractRouter = express.Router();
