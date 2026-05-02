@@ -31,17 +31,9 @@ args = "./node_modules/.bin/concurrently --kill-others --raw \"npm run dev --pre
 waitForPort = 5000
 
 [[ports]]
-localPort = 3001
-externalPort = 3001
-
-[[ports]]
-localPort = 5000
-externalPort = 80
-
-[[ports]]
-localPort = 8080
-externalPort = 8080
-
+  localPort = 5000
+  externalPort = 80
+  
 [deployment]
 deploymentTarget = "autoscale"
 run = ["bash", "-c", "NODE_ENV=production node apps/api/src/main.js"]
