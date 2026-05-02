@@ -77,16 +77,16 @@ app.post(
 app.use(express.json({ limit: BodyLimit }));
 app.use(express.urlencoded({ extended: true, limit: BodyLimit }));
 
-// API routes — accessible at /hcgi/api (production) and / (dev proxy)
+// API routes — accessible at /api (production + dev frontend) and /hcgi/api (legacy)
+app.use('/api', routes());
 app.use('/hcgi/api', routes());
-app.use('/', routes());
 
 // In production: serve the built React frontend
 if (isProd) {
         const staticPath = path.resolve(__dirname, '../../../dist/apps/web');
         if (fs.existsSync(staticPath)) {
                 app.use(express.static(staticPath));
-                app.get('*', (req, res) => {
+                app.get(/^\/(?!api(?:\/|$)|hcgi(?:\/|$)).*/, (req, res) => {
                         res.sendFile(path.join(staticPath, 'index.html'));
                 });
                 logger.info(`Serving static files from ${staticPath}`);
