@@ -187,6 +187,10 @@ const CVPreview = ({ cvContent, isGenerating, template = 'simple', photo = null,
       <div
         id="cv-content-print"
         className="bg-white text-gray-900 p-8 rounded-xl shadow-sm border min-h-[600px] overflow-hidden"
+        style={{ userSelect: 'none', WebkitUserSelect: 'none', MozUserSelect: 'none', msUserSelect: 'none' }}
+        onCopy={(e) => e.preventDefault()}
+        onCut={(e) => e.preventDefault()}
+        onContextMenu={(e) => !isPaid && e.preventDefault()}
       >
         <style>{style}</style>
         <div className="cv-doc" dangerouslySetInnerHTML={{ __html: renderedContent }} />
