@@ -36,15 +36,19 @@ const CVGeneratorPage = () => {
     if (cvContent) setIsPaid(false);
   };
 
-  const handlePay = () => {
-    toast.info('Stripe integration coming soon — payment not yet active.', {
-      description: 'For now, click below to simulate a paid unlock.',
-      action: {
-        label: 'Unlock (demo)',
-        onClick: () => setIsPaid(true),
-      },
-      duration: 8000,
-    });
+  const handlePay = async () => {
+    try {
+      const res = await fetch('/api/stripe/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ templateKey: selectedTemplate }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Checkout failed');
+      window.location.href = data.url;
+    } catch (err) {
+      toast.error(err.message || 'Could not start checkout. Please try again.');
+    }
   };
 
   // Scroll back to the form and highlight it
