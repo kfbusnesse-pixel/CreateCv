@@ -8,13 +8,43 @@ import CVForm from '@/components/CVForm.jsx';
 import CVPreview from '@/components/CVPreview.jsx';
 import LoadingSpinner from '@/components/LoadingSpinner.jsx';
 import TemplateSelector from '@/components/TemplateSelector.jsx';
+import { toast } from 'sonner';
+
+const TEMPLATE_PRICES = {
+  simple: '4.99',
+  professional: '7.99',
+  premium: '9.99',
+  'premium-cover': '12.99',
+};
 
 const CVGeneratorPage = () => {
   const { t } = useLanguage();
   const [cvContent, setCvContent] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
-  const [selectedTemplate, setSelectedTemplate] = useState('classic');
+  const [selectedTemplate, setSelectedTemplate] = useState('simple');
   const [photo, setPhoto] = useState(null);
+  const [isPaid, setIsPaid] = useState(false);
+
+  const handleCVGenerated = (content) => {
+    setCvContent(content);
+    setIsPaid(false);
+  };
+
+  const handleTemplateChange = (tmpl) => {
+    setSelectedTemplate(tmpl);
+    if (cvContent) setIsPaid(false);
+  };
+
+  const handlePay = () => {
+    toast.info('Stripe integration coming soon — payment not yet active.', {
+      description: 'For now, click below to simulate a paid unlock.',
+      action: {
+        label: 'Unlock (demo)',
+        onClick: () => setIsPaid(true),
+      },
+      duration: 8000,
+    });
+  };
 
   return (
     <>
@@ -22,7 +52,7 @@ const CVGeneratorPage = () => {
         <title>{`${t('generator')} - CV Generator AI`}</title>
         <meta
           name="description"
-          content="Generate your professional CV with AI. Fill in your information and get a professionally formatted resume in seconds."
+          content="Générez votre CV professionnel avec l'IA. Remplissez vos informations et obtenez un CV formaté en quelques secondes."
         />
       </Helmet>
 
@@ -34,14 +64,14 @@ const CVGeneratorPage = () => {
             <div className="mb-6">
               <TemplateSelector
                 selected={selectedTemplate}
-                onChange={setSelectedTemplate}
+                onChange={handleTemplateChange}
               />
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               <div className="bg-card rounded-2xl shadow-sm border p-6 lg:p-8">
                 <CVForm
-                  onCVGenerated={setCvContent}
+                  onCVGenerated={handleCVGenerated}
                   onPhotoChange={setPhoto}
                   isGenerating={isGenerating}
                   setIsGenerating={setIsGenerating}
@@ -58,6 +88,8 @@ const CVGeneratorPage = () => {
                     isGenerating={isGenerating}
                     template={selectedTemplate}
                     photo={photo}
+                    isPaid={isPaid}
+                    onPay={handlePay}
                   />
                 )}
               </div>

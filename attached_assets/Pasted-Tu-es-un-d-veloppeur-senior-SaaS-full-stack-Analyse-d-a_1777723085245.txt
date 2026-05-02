@@ -1,0 +1,156 @@
+Tu es un développeur senior SaaS full-stack.
+
+Analyse d’abord mon projet actuel, puis améliore-le pour créer une plateforme professionnelle de génération de CV par IA avec paiement unique par modèle.
+
+Objectif business :
+Créer un site où l’utilisateur peut générer un CV professionnel, voir un aperçu protégé, puis payer une seule fois pour télécharger le PDF complet.
+
+Important :
+Je ne veux PAS d’abonnement.
+Je veux un paiement unique par modèle de CV.
+L’utilisateur ne doit PAS pouvoir copier ou télécharger le CV complet avant paiement.
+
+Fonctionnement utilisateur :
+
+1. Page d’accueil
+- Design moderne, professionnel et responsive
+- Message principal :
+  “Créez un CV professionnel adapté au marché Suisse et France en quelques minutes”
+- Boutons :
+  “Créer mon CV”
+  “Voir les modèles”
+- Sections :
+  avantages
+  exemples de modèles
+  comment ça marche
+  témoignages
+  FAQ
+
+2. Modèles de CV
+Créer plusieurs modèles avec prix différents :
+- CV Simple : 4,99 €
+- CV Professionnel : 7,99 €
+- CV Premium : 9,99 €
+- CV Premium + Lettre de motivation : 12,99 €
+
+Chaque modèle doit afficher :
+- nom
+- aperçu visuel
+- description
+- prix
+- bouton “Choisir ce modèle”
+
+3. Formulaire CV
+Champs nécessaires :
+- nom complet
+- métier recherché
+- pays ciblé : Suisse, France, Luxembourg, Canada
+- email
+- téléphone
+- adresse
+- résumé professionnel
+- expériences
+- formations
+- compétences
+- langues
+- permis / certifications
+- lien LinkedIn optionnel
+
+4. Génération IA
+- Générer un contenu professionnel adapté au métier et au pays ciblé
+- Utiliser un ton sérieux, recruteur, clair
+- Corriger les fautes
+- Reformuler les expériences de manière professionnelle
+- Optimiser les mots-clés RH
+
+5. Aperçu avant paiement
+Très important :
+- Ne jamais afficher le CV complet avant paiement
+- Afficher seulement un aperçu partiel ou flouté
+- Ajouter watermark : “Aperçu — paiement requis”
+- Désactiver copier-coller, sélection de texte et clic droit
+- Le bouton PDF doit être bloqué avant paiement
+- Afficher bouton : “Payer et télécharger”
+
+6. Paiement Stripe
+- Intégrer Stripe Checkout en paiement unique
+- Le prix Stripe doit correspondre au modèle choisi
+- Créer page success
+- Créer page cancel
+- Utiliser webhook Stripe pour confirmer le paiement
+- Après confirmation du paiement :
+  - marquer le CV comme payé
+  - débloquer le téléchargement PDF
+  - générer le PDF complet côté serveur
+
+7. Sécurité backend
+Très important :
+- Ne jamais exposer les clés API côté frontend
+- Les clés OpenAI et Stripe doivent être dans les variables d’environnement
+- Vérifier le paiement côté serveur avant tout téléchargement
+- Empêcher l’accès direct aux PDF non payés
+- Le CV complet ne doit pas être envoyé au frontend avant paiement
+- Ajouter validation des données utilisateur
+- Ajouter gestion propre des erreurs
+
+8. Tableau de bord utilisateur
+L’utilisateur doit pouvoir :
+- voir ses CV créés
+- voir le statut : non payé / payé
+- payer un CV non payé
+- télécharger un CV payé
+- modifier ses informations avant paiement
+
+9. Page admin indépendante
+Créer une page admin protégée pour gérer :
+- utilisateurs inscrits
+- CV créés
+- modèles
+- prix
+- paiements
+- statistiques :
+  visiteurs
+  inscriptions
+  CV générés
+  paiements réussis
+  chiffre d’affaires
+
+10. Cookies et conformité RGPD
+Ajouter :
+- bannière cookies
+- bouton Accepter
+- bouton Refuser
+- bouton Personnaliser
+- politique de confidentialité
+- conditions générales d’utilisation
+- mentions légales
+- consentement avant Google Analytics ou tracking
+
+11. Multilingue
+Préparer le site en :
+- français
+- anglais
+- espagnol
+- arabe
+Avec support RTL pour l’arabe.
+
+12. Qualité production
+- Corriger les bugs existants
+- Nettoyer le code
+- Optimiser performance
+- Design responsive mobile
+- Messages d’erreur clairs
+- Messages de succès clairs
+- Code bien organisé
+
+Méthode de travail :
+1. Analyse le projet actuel
+2. Explique les fichiers à modifier
+3. Propose un plan technique
+4. Implémente étape par étape
+5. Ne supprime aucune fonctionnalité existante sans raison
+6. Après chaque étape, explique ce qui a été fait
+7. Vérifie que le paiement bloque réellement le PDF avant confirmation Stripe
+
+Résultat attendu :
+Une application SaaS professionnelle, prête à vendre des CV IA avec paiement unique par modèle.
