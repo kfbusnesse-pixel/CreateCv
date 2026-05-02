@@ -3,39 +3,68 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import { motion } from 'framer-motion';
-import { Check, Sparkles, Zap } from 'lucide-react';
+import { Check, Sparkles, Lock } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext.jsx';
 import { Button } from '@/components/ui/button';
 import Header from '@/components/Header.jsx';
 import Footer from '@/components/Footer.jsx';
 
+const TEMPLATES = [
+  {
+    key: 'simple',
+    labelKey: 'templateSimple',
+    descKey: 'templateSimpleDesc',
+    priceKey: 'templateSimplePrice',
+    color: 'from-blue-500 to-blue-600',
+    accent: 'text-blue-600',
+    border: 'border-blue-200',
+    ring: 'ring-blue-500',
+    features: ['featureSimple1', 'featureSimple2', 'featureSimple3', 'featureSimple4'],
+  },
+  {
+    key: 'professional',
+    labelKey: 'templateProfessional',
+    descKey: 'templateProfessionalDesc',
+    priceKey: 'templateProfessionalPrice',
+    color: 'from-slate-700 to-slate-800',
+    accent: 'text-slate-700',
+    border: 'border-slate-200',
+    ring: 'ring-slate-700',
+    features: ['featurePro1', 'featurePro2', 'featurePro3', 'featurePro4'],
+  },
+  {
+    key: 'premium',
+    labelKey: 'templatePremium',
+    descKey: 'templatePremiumDesc',
+    priceKey: 'templatePremiumPrice',
+    color: 'from-violet-600 to-purple-700',
+    accent: 'text-violet-600',
+    border: 'border-violet-200',
+    ring: 'ring-violet-500',
+    popular: true,
+    features: ['featurePremium1', 'featurePremium2', 'featurePremium3', 'featurePremium4'],
+  },
+  {
+    key: 'premium-cover',
+    labelKey: 'templatePremiumCover',
+    descKey: 'templatePremiumCoverDesc',
+    priceKey: 'templatePremiumCoverPrice',
+    color: 'from-teal-600 to-emerald-700',
+    accent: 'text-teal-600',
+    border: 'border-teal-200',
+    ring: 'ring-teal-500',
+    features: ['featureCover1', 'featureCover2', 'featureCover3', 'featureCover4'],
+  },
+];
+
 const PricingPage = () => {
   const { t } = useLanguage();
-
-  const freeFeatures = [
-    t('freeFeature1'),
-    t('freeFeature2'),
-    t('freeFeature3'),
-    t('freeFeature4'),
-    t('freeFeature5'),
-  ];
-
-  const premiumFeatures = [
-    t('premiumFeature1'),
-    t('premiumFeature2'),
-    t('premiumFeature3'),
-    t('premiumFeature4'),
-    t('premiumFeature5'),
-    t('premiumFeature6'),
-    t('premiumFeature7'),
-    t('premiumFeature8'),
-  ];
 
   return (
     <>
       <Helmet>
         <title>{`${t('pricing')} - CurriculAI`}</title>
-        <meta name="description" content="Simple, transparent pricing for CurriculAI. Start free, upgrade to Premium for unlimited CVs." />
+        <meta name="description" content="Simple one-time pricing for CurriculAI. Pay once, download your professional CV." />
       </Helmet>
 
       <div className="min-h-screen flex flex-col">
@@ -43,103 +72,85 @@ const PricingPage = () => {
 
         <main className="flex-1">
           <section className="py-20 bg-gradient-to-b from-muted/50 to-background">
-            <div className="container mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+            <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
-                className="text-center mb-16"
+                className="text-center mb-4"
               >
                 <h1 className="text-4xl md:text-5xl font-bold mb-4">{t('pricingTitle')}</h1>
-                <p className="text-lg text-muted-foreground max-w-xl mx-auto">{t('pricingSubtitle')}</p>
+                <p className="text-lg text-muted-foreground max-w-xl mx-auto mb-4">{t('pricingSubtitle')}</p>
+                <div className="inline-flex items-center gap-2 bg-primary/10 text-primary text-sm font-semibold px-4 py-2 rounded-full">
+                  <Lock className="h-4 w-4" />
+                  {t('oneTimePayment')}
+                </div>
               </motion.div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
-                <motion.div
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.1 }}
-                  className="relative flex flex-col bg-card border border-border rounded-2xl p-8 shadow-sm"
-                >
-                  <div className="mb-6">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Zap className="h-5 w-5 text-muted-foreground" />
-                      <h2 className="text-xl font-bold">{t('freePlan')}</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
+                {TEMPLATES.map((tpl, i) => (
+                  <motion.div
+                    key={tpl.key}
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: i * 0.1 }}
+                    className={`relative flex flex-col bg-card border-2 ${tpl.border} rounded-2xl p-6 shadow-sm hover:shadow-lg transition-shadow ${tpl.popular ? `ring-2 ${tpl.ring}` : ''}`}
+                  >
+                    {tpl.popular && (
+                      <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                        <span className="bg-amber-400 text-amber-900 text-xs font-bold px-3 py-1 rounded-full shadow">
+                          {t('mostPopular')}
+                        </span>
+                      </div>
+                    )}
+
+                    <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${tpl.color} flex items-center justify-center mb-4`}>
+                      <Sparkles className="h-6 w-6 text-white" />
                     </div>
-                    <p className="text-sm text-muted-foreground mb-4">{t('freePlanDesc')}</p>
-                    <div className="flex items-end gap-1">
-                      <span className="text-4xl font-bold">{t('freePlanPrice')}</span>
+
+                    <h2 className="text-lg font-bold mb-1">{t(tpl.labelKey)}</h2>
+                    <p className="text-sm text-muted-foreground mb-4">{t(tpl.descKey)}</p>
+
+                    <div className="mb-6">
+                      <span className={`text-3xl font-bold ${tpl.accent}`}>{t(tpl.priceKey)}</span>
+                      <p className="text-xs text-muted-foreground mt-1">{t('oneTimeLabel')}</p>
                     </div>
-                  </div>
 
-                  <ul className="space-y-3 mb-8 flex-1">
-                    {freeFeatures.map((feature, i) => (
-                      <li key={i} className="flex items-start gap-3">
-                        <div className="flex-shrink-0 w-5 h-5 rounded-full bg-muted flex items-center justify-center mt-0.5">
-                          <Check className="h-3 w-3 text-foreground" />
-                        </div>
-                        <span className="text-sm text-muted-foreground">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
+                    <ul className="space-y-2 mb-6 flex-1">
+                      {tpl.features.map((fKey) => (
+                        <li key={fKey} className="flex items-start gap-2">
+                          <div className={`flex-shrink-0 w-4 h-4 rounded-full bg-gradient-to-br ${tpl.color} flex items-center justify-center mt-0.5`}>
+                            <Check className="h-2.5 w-2.5 text-white" />
+                          </div>
+                          <span className="text-sm text-muted-foreground">{t(fKey)}</span>
+                        </li>
+                      ))}
+                    </ul>
 
-                  <Link to="/generator">
-                    <Button variant="outline" className="w-full" size="lg">
-                      {t('getStartedFree')}
-                    </Button>
-                  </Link>
-                </motion.div>
-
-                <motion.div
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.2 }}
-                  className="relative flex flex-col bg-primary text-primary-foreground rounded-2xl p-8 shadow-xl ring-2 ring-primary"
-                >
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                    <span className="bg-amber-400 text-amber-900 text-xs font-bold px-3 py-1 rounded-full shadow">
-                      {t('mostPopular')}
-                    </span>
-                  </div>
-
-                  <div className="mb-6">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Sparkles className="h-5 w-5 text-primary-foreground/80" />
-                      <h2 className="text-xl font-bold">{t('premiumPlan')}</h2>
-                    </div>
-                    <p className="text-sm text-primary-foreground/70 mb-4">{t('premiumPlanDesc')}</p>
-                    <div className="flex items-end gap-1">
-                      <span className="text-4xl font-bold">{t('premiumPlanPrice')}</span>
-                      <span className="text-primary-foreground/70 mb-1 text-sm">{t('perMonth')}</span>
-                    </div>
-                  </div>
-
-                  <ul className="space-y-3 mb-8 flex-1">
-                    {premiumFeatures.map((feature, i) => (
-                      <li key={i} className="flex items-start gap-3">
-                        <div className="flex-shrink-0 w-5 h-5 rounded-full bg-white/20 flex items-center justify-center mt-0.5">
-                          <Check className="h-3 w-3 text-white" />
-                        </div>
-                        <span className="text-sm text-primary-foreground/90">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="space-y-3">
-                    <Button
-                      variant="secondary"
-                      className="w-full bg-white text-primary hover:bg-white/90"
-                      size="lg"
-                      disabled
-                    >
-                      {t('getStartedPremium')} — {t('comingSoon')}
-                    </Button>
-                    <p className="text-xs text-center text-primary-foreground/60">
-                      {t('pricingFaq')}
-                    </p>
-                  </div>
-                </motion.div>
+                    <Link to="/generator">
+                      <Button
+                        className={`w-full bg-gradient-to-br ${tpl.color} text-white hover:opacity-90 border-0`}
+                        size="sm"
+                      >
+                        {t('choosePlan')}
+                      </Button>
+                    </Link>
+                  </motion.div>
+                ))}
               </div>
+
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.5, delay: 0.5 }}
+                className="mt-12 text-center"
+              >
+                <div className="inline-flex items-center gap-2 text-sm text-muted-foreground bg-muted px-5 py-3 rounded-full">
+                  <Lock className="h-4 w-4" />
+                  {t('pricingSecure')}
+                </div>
+              </motion.div>
             </div>
           </section>
         </main>
