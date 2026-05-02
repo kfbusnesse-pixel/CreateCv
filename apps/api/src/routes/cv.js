@@ -11,12 +11,18 @@ function getOpenAIClient() {
   return new OpenAI({ apiKey, ...(baseURL && { baseURL }) });
 }
 
-const COUNTRY_CONTEXT = {
-  'Suisse': 'Switzerland (Swiss/French-speaking market). CVs here are typically 1-2 pages, include a professional photo is optional but accepted, and must be concise. Highlight multilingual abilities (French, German, English). Mention Swiss or EU work permit if relevant. Adapt tone to be formal and precise.',
-  'France': 'France. French CVs are typically 1 page for junior, 2 pages for senior profiles. No mention of age, marital status, or religion. Photo optional (not required by law). Use formal French vocabulary. Highlight grandes écoles or specific French diplomas if applicable. Focus on quantifiable achievements.',
-  'Luxembourg': 'Luxembourg. Multilingual environment — French, German, English all valued. Mention language proficiencies clearly. EU citizenship or valid work permit is important. CVs are similar to French format, 1-2 pages, formal tone.',
-  'Canada': 'Canada. North American format preferred. Typically 1-2 pages. No photo required (and usually omitted). No personal details (age, gender, nationality). Focus on action verbs and quantifiable achievements. Tailor to the Quebec market if French, otherwise English. Skills-based format preferred.',
-};
+function buildCountryGuidance(country) {
+  return `You are writing this CV for the job market of: ${country}.
+Apply the specific CV conventions and norms expected by recruiters in ${country}:
+- Format, length, and structure expectations
+- Whether a photo is expected or discouraged
+- Whether personal information (age, marital status, nationality) is typically included or omitted
+- Tone, style, and formality level
+- Language expectations and any multilingual considerations
+- Specific diplomas, certifications, or credentials valued in that market
+- Any legal or cultural considerations (e.g., discrimination laws affecting what to include)
+Use your knowledge of local HR practices and recruiter expectations in ${country} to make the CV as competitive as possible for that specific market.`;
+}
 
 cvRouter.post('/', async (req, res) => {
   const openai = getOpenAIClient();
@@ -42,12 +48,12 @@ cvRouter.post('/', async (req, res) => {
     });
   }
 
-  const countryGuidance = COUNTRY_CONTEXT[targetCountry] || COUNTRY_CONTEXT['France'];
+  const countryGuidance = buildCountryGuidance(targetCountry || 'France');
   const includesCoverLetter = template === 'premium-cover';
 
-  const systemPrompt = `You are a senior HR consultant and professional CV writer specializing in the European and Canadian job markets. Your task is to generate a polished, ATS-optimized, recruiter-ready CV in clean HTML.
+  const systemPrompt = `You are a senior HR consultant and professional CV writer with expertise in international job markets worldwide. Your task is to generate a polished, ATS-optimized, recruiter-ready CV in clean HTML.
 
-Target market: ${countryGuidance}
+${countryGuidance}
 
 Rules:
 - Write in the language specified: ${language} (FR=French, EN=English, ES=Spanish, AR=Arabic)
@@ -56,12 +62,12 @@ Rules:
 - Rewrite experience descriptions in a professional, recruiter-friendly tone
 - Optimize for ATS keywords relevant to the job title
 - Be concise: 1-2 A4 pages maximum
-- Use a clear, logical structure
+- Use a clear, logical structure adapted to the target country
 
 HTML formatting rules (strict):
 - Use <h1> for candidate's name only
 - Use <h2> for professional title / job title
-- Use <h3> for section headers (Profil professionnel, Expérience professionnelle, Compétences, Formation, Langues, Certifications, etc.)
+- Use <h3> for section headers (adapt section names to the target country's language/conventions)
 - Use <p> for paragraphs and contact details
 - Use <ul> and <li> for bullet points
 - Use <strong> for emphasis on key terms
@@ -70,10 +76,10 @@ HTML formatting rules (strict):
 - Do NOT include markdown, code blocks, or any non-HTML formatting${includesCoverLetter ? `
 
 After the CV, add a professional cover letter section with:
-- <h3>Lettre de motivation</h3> (or translated equivalent)
+- <h3>Cover Letter</h3> (or the equivalent in the output language)
 - A well-structured, personalized cover letter tailored to the job title and target country
 - Introduction paragraph, motivation paragraph, value proposition paragraph, and closing
-- Formal salutation and sign-off` : ''}`;
+- Formal salutation and sign-off appropriate for ${targetCountry || 'the target country'}` : ''}`;
 
   const contactParts = [
     email && `Email: ${email}`,
@@ -98,7 +104,7 @@ ${certifications ? `Certifications/Permits: ${certifications}` : ''}
 Output language: ${language}
 Template style: ${template}
 
-Important: Make this CV stand out. Rewrite all descriptions professionally. Add relevant industry keywords. ${includesCoverLetter ? 'Include a cover letter after the CV.' : ''}`;
+Important: Make this CV stand out. Rewrite all descriptions professionally. Add relevant industry keywords for the ${targetCountry || 'France'} market. ${includesCoverLetter ? 'Include a cover letter after the CV.' : ''}`;
 
   logger.info('Generating CV for:', { name, jobTitle, targetCountry, language, template });
 

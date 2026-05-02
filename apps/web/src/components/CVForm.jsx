@@ -1,17 +1,16 @@
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext.jsx';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertCircle, Sparkles, X, Camera, ChevronDown, FileUp, PenLine, Trash2 } from 'lucide-react';
+import { AlertCircle, Sparkles, Camera, ChevronDown, FileUp, PenLine, Trash2, Search, X } from 'lucide-react';
 import { toast } from 'sonner';
 import CVImport from '@/components/CVImport.jsx';
 import apiServerClient from '@/lib/apiServerClient.js';
-
-const COUNTRIES = ['countrySwiss', 'countryFrance', 'countryLuxembourg', 'countryCanada'];
+import { COUNTRIES } from '@/lib/countries.js';
 
 const SectionTitle = ({ children }) => (
   <div className="flex items-center gap-2 pt-1">
@@ -20,12 +19,120 @@ const SectionTitle = ({ children }) => (
   </div>
 );
 
+/* ── Searchable country combobox ─────────────────────────────── */
+const CountryCombobox = ({ value, onChange, disabled }) => {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const inputRef = useRef(null);
+  const containerRef = useRef(null);
+
+  const selected = COUNTRIES.find((c) => c.name === value);
+
+  const filtered = query.trim()
+    ? COUNTRIES.filter((c) => c.name.toLowerCase().includes(query.toLowerCase()))
+    : COUNTRIES;
+
+  // Close on outside click
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setOpen(false);
+        setQuery('');
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [open]);
+
+  const handleOpen = () => {
+    if (disabled) return;
+    setOpen(true);
+    setQuery('');
+    setTimeout(() => inputRef.current?.focus(), 50);
+  };
+
+  const handleSelect = (country) => {
+    onChange(country.name);
+    setOpen(false);
+    setQuery('');
+  };
+
+  return (
+    <div ref={containerRef} className="relative">
+      {/* Trigger */}
+      <button
+        type="button"
+        onClick={handleOpen}
+        disabled={disabled}
+        className="flex items-center justify-between w-full h-9 px-3 text-sm border border-input rounded-md bg-background hover:bg-muted/40 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <span className="flex items-center gap-2 truncate">
+          {selected ? (
+            <>
+              <span className="text-base leading-none">{selected.emoji}</span>
+              <span className="truncate">{selected.name}</span>
+            </>
+          ) : (
+            <span className="text-muted-foreground">Select a country…</span>
+          )}
+        </span>
+        <ChevronDown className="h-4 w-4 text-muted-foreground flex-shrink-0 ml-1" />
+      </button>
+
+      {/* Dropdown */}
+      {open && (
+        <div className="absolute z-30 top-full left-0 right-0 mt-1 bg-popover border border-border rounded-lg shadow-xl overflow-hidden flex flex-col" style={{ maxHeight: '260px' }}>
+          {/* Search input */}
+          <div className="flex items-center gap-2 px-3 py-2 border-b border-border bg-muted/30">
+            <Search className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
+            <input
+              ref={inputRef}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search country…"
+              className="flex-1 text-sm bg-transparent outline-none placeholder:text-muted-foreground"
+            />
+            {query && (
+              <button type="button" onClick={() => setQuery('')} className="text-muted-foreground hover:text-foreground">
+                <X className="h-3 w-3" />
+              </button>
+            )}
+          </div>
+
+          {/* List */}
+          <div className="overflow-y-auto flex-1">
+            {filtered.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-4">No country found</p>
+            ) : (
+              filtered.map((country) => (
+                <button
+                  key={country.code}
+                  type="button"
+                  onClick={() => handleSelect(country)}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm hover:bg-muted transition-colors text-left ${
+                    country.name === value ? 'font-semibold text-primary bg-primary/5' : ''
+                  }`}
+                >
+                  <span className="text-base leading-none flex-shrink-0">{country.emoji}</span>
+                  <span>{country.name}</span>
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* ── Main form ───────────────────────────────────────────────── */
 const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, template = 'simple' }) => {
   const { language, t } = useLanguage();
 
   const emptyForm = {
     name: '', email: '', phone: '', address: '', linkedin: '',
-    jobTitle: '', targetCountry: 'countrySwiss', summary: '',
+    jobTitle: '', targetCountry: 'Switzerland', summary: '',
     experience: '', education: '', skills: '', languages: '', certifications: '',
   };
 
@@ -33,8 +140,7 @@ const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, t
   const [errors, setErrors] = useState({});
   const [apiKeyError, setApiKeyError] = useState(false);
   const [photoPreview, setPhotoPreview] = useState(null);
-  const [countryOpen, setCountryOpen] = useState(false);
-  const [mode, setMode] = useState('import'); // 'import' | 'manual'
+  const [mode, setMode] = useState('import');
   const fileInputRef = useRef(null);
 
   const handleChange = (e) => {
@@ -43,7 +149,7 @@ const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, t
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: '' }));
   };
 
-  /* ── Photo handling ─────────────────────────────────────────── */
+  /* ── Photo ── */
   const processPhotoFile = (file) => {
     if (!file) return;
     if (!file.type.startsWith('image/')) { toast.error('Image only (JPG, PNG, WEBP)'); return; }
@@ -63,7 +169,7 @@ const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, t
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  /* ── Import callback ─────────────────────────────────────────── */
+  /* ── Import ── */
   const handleDataExtracted = (data) => {
     setFormData((prev) => ({
       ...prev,
@@ -84,7 +190,7 @@ const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, t
     toast.success(t('importSuccess'));
   };
 
-  /* ── Validation ──────────────────────────────────────────────── */
+  /* ── Validation ── */
   const validate = () => {
     const newErrors = {};
     if (!formData.name.trim() || formData.name.trim().length < 2) newErrors.name = t('nameTooShort');
@@ -94,10 +200,11 @@ const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, t
       newErrors.email = t('emailInvalid');
     }
     if (!formData.jobTitle.trim() || formData.jobTitle.trim().length < 2) newErrors.jobTitle = t('jobTitleTooShort');
+    if (!formData.targetCountry) newErrors.targetCountry = 'Please select a country';
     return newErrors;
   };
 
-  /* ── Submit ──────────────────────────────────────────────────── */
+  /* ── Submit ── */
   const handleSubmit = async (e) => {
     e.preventDefault();
     setApiKeyError(false);
@@ -116,7 +223,6 @@ const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, t
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...formData,
-          targetCountry: t(formData.targetCountry),
           language,
           template,
         }),
@@ -162,15 +268,13 @@ const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, t
         </Alert>
       )}
 
-      {/* ── Mode toggle ── */}
+      {/* Mode toggle */}
       <div className="flex rounded-xl border border-border overflow-hidden">
         <button
           type="button"
           onClick={() => setMode('import')}
           className={`flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-medium transition-colors ${
-            mode === 'import'
-              ? 'bg-primary text-primary-foreground'
-              : 'bg-background text-muted-foreground hover:bg-muted'
+            mode === 'import' ? 'bg-primary text-primary-foreground' : 'bg-background text-muted-foreground hover:bg-muted'
           }`}
         >
           <FileUp className="h-4 w-4" />
@@ -180,9 +284,7 @@ const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, t
           type="button"
           onClick={() => setMode('manual')}
           className={`flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-medium transition-colors border-l border-border ${
-            mode === 'manual'
-              ? 'bg-primary text-primary-foreground'
-              : 'bg-background text-muted-foreground hover:bg-muted'
+            mode === 'manual' ? 'bg-primary text-primary-foreground' : 'bg-background text-muted-foreground hover:bg-muted'
           }`}
         >
           <PenLine className="h-4 w-4" />
@@ -190,40 +292,36 @@ const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, t
         </button>
       </div>
 
-      {/* ── Import panel ── */}
+      {/* Import panel */}
       {mode === 'import' && (
-        <CVImport
-          onDataExtracted={handleDataExtracted}
-          onSkip={() => setMode('manual')}
-        />
+        <>
+          <CVImport onDataExtracted={handleDataExtracted} onSkip={() => setMode('manual')} />
+          <p className="text-center text-xs text-muted-foreground pt-1">
+            {t('importOrDivider')} —{' '}
+            <button type="button" onClick={() => setMode('manual')} className="text-primary underline underline-offset-2 hover:no-underline">
+              {t('importFillManually')}
+            </button>
+          </p>
+        </>
       )}
 
-      {/* ── Manual form ── */}
+      {/* Manual form */}
       {mode === 'manual' && (
         <>
-          {/* ── Profile header: photo + name + job title ── */}
+          {/* Profile card: avatar + name + job */}
           <div className="flex items-start gap-4 p-4 rounded-xl bg-muted/40 border border-border">
-            {/* Avatar zone */}
             <div className="flex-shrink-0">
               <div
                 onClick={() => !isGenerating && fileInputRef.current?.click()}
                 onDrop={(e) => { e.preventDefault(); processPhotoFile(e.dataTransfer.files[0]); }}
                 onDragOver={(e) => e.preventDefault()}
-                title={photoPreview ? t('photoPreview') : t('photoUpload')}
                 className={`relative w-20 h-20 rounded-full border-2 border-dashed flex items-center justify-center cursor-pointer group transition-all overflow-hidden ${
-                  photoPreview
-                    ? 'border-transparent'
-                    : 'border-border hover:border-primary/60 bg-background hover:bg-primary/5'
+                  photoPreview ? 'border-transparent' : 'border-border hover:border-primary/60 bg-background hover:bg-primary/5'
                 } ${isGenerating ? 'opacity-50 cursor-not-allowed' : ''}`}
               >
                 {photoPreview ? (
                   <>
-                    <img
-                      src={photoPreview}
-                      alt={t('photoPreview')}
-                      className="w-full h-full object-cover rounded-full"
-                    />
-                    {/* Overlay on hover */}
+                    <img src={photoPreview} alt={t('photoPreview')} className="w-full h-full object-cover rounded-full" />
                     <div className="absolute inset-0 rounded-full bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                       <Camera className="h-5 w-5 text-white" />
                     </div>
@@ -231,66 +329,38 @@ const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, t
                 ) : (
                   <div className="flex flex-col items-center gap-1 text-muted-foreground group-hover:text-primary transition-colors">
                     <Camera className="h-6 w-6" />
-                    <span className="text-[9px] font-medium text-center leading-tight">
-                      {t('photoOptional')}
-                    </span>
+                    <span className="text-[9px] font-medium text-center leading-tight">{t('photoOptional')}</span>
                   </div>
                 )}
               </div>
-
-              {/* Remove button */}
               {photoPreview && (
-                <button
-                  type="button"
-                  onClick={removePhoto}
-                  disabled={isGenerating}
-                  className="mt-1.5 w-full flex items-center justify-center gap-1 text-[10px] text-muted-foreground hover:text-destructive transition-colors"
-                >
-                  <Trash2 className="h-3 w-3" />
-                  {t('photoRemove')}
+                <button type="button" onClick={removePhoto} disabled={isGenerating}
+                  className="mt-1.5 w-full flex items-center justify-center gap-1 text-[10px] text-muted-foreground hover:text-destructive transition-colors">
+                  <Trash2 className="h-3 w-3" />{t('photoRemove')}
                 </button>
               )}
             </div>
 
-            {/* Name + Job title stacked */}
             <div className="flex-1 space-y-2 min-w-0">
               <div className="space-y-1">
                 <Label htmlFor="name" className="text-xs">{t('fullName')} *</Label>
-                <Input
-                  id="name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  placeholder={t('fullNamePlaceholder')}
-                  disabled={isGenerating}
-                  className={`h-9 ${errors.name ? 'border-destructive' : ''}`}
-                />
+                <Input id="name" name="name" value={formData.name} onChange={handleChange}
+                  placeholder={t('fullNamePlaceholder')} disabled={isGenerating}
+                  className={`h-9 ${errors.name ? 'border-destructive' : ''}`} />
                 {errors.name && <p className="text-xs text-destructive">{errors.name}</p>}
               </div>
               <div className="space-y-1">
                 <Label htmlFor="jobTitle" className="text-xs">{t('jobTitle')} *</Label>
-                <Input
-                  id="jobTitle"
-                  name="jobTitle"
-                  value={formData.jobTitle}
-                  onChange={handleChange}
-                  placeholder={t('jobTitlePlaceholder')}
-                  disabled={isGenerating}
-                  className={`h-9 ${errors.jobTitle ? 'border-destructive' : ''}`}
-                />
+                <Input id="jobTitle" name="jobTitle" value={formData.jobTitle} onChange={handleChange}
+                  placeholder={t('jobTitlePlaceholder')} disabled={isGenerating}
+                  className={`h-9 ${errors.jobTitle ? 'border-destructive' : ''}`} />
                 {errors.jobTitle && <p className="text-xs text-destructive">{errors.jobTitle}</p>}
               </div>
             </div>
           </div>
 
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={(e) => processPhotoFile(e.target.files[0])}
-            disabled={isGenerating}
-            className="hidden"
-          />
+          <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp"
+            onChange={(e) => processPhotoFile(e.target.files[0])} disabled={isGenerating} className="hidden" />
 
           {/* Personal info */}
           <SectionTitle>{t('sectionPersonal')}</SectionTitle>
@@ -298,64 +368,52 @@ const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, t
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
               <Label htmlFor="email">{t('email')} *</Label>
-              <Input id="email" name="email" type="email" value={formData.email} onChange={handleChange} placeholder={t('emailPlaceholder')} disabled={isGenerating} className={errors.email ? 'border-destructive' : ''} />
+              <Input id="email" name="email" type="email" value={formData.email} onChange={handleChange}
+                placeholder={t('emailPlaceholder')} disabled={isGenerating}
+                className={errors.email ? 'border-destructive' : ''} />
               {errors.email && <p className="text-xs text-destructive">{errors.email}</p>}
             </div>
-
             <div className="space-y-1">
               <Label htmlFor="phone">{t('phone')}</Label>
-              <Input id="phone" name="phone" type="tel" value={formData.phone} onChange={handleChange} placeholder={t('phonePlaceholder')} disabled={isGenerating} />
+              <Input id="phone" name="phone" type="tel" value={formData.phone} onChange={handleChange}
+                placeholder={t('phonePlaceholder')} disabled={isGenerating} />
             </div>
-
             <div className="space-y-1">
               <Label htmlFor="address">{t('address')}</Label>
-              <Input id="address" name="address" value={formData.address} onChange={handleChange} placeholder={t('addressPlaceholder')} disabled={isGenerating} />
+              <Input id="address" name="address" value={formData.address} onChange={handleChange}
+                placeholder={t('addressPlaceholder')} disabled={isGenerating} />
             </div>
-
             <div className="space-y-1">
-              <div className="flex items-center gap-1">
-                <Label htmlFor="linkedin">{t('linkedin')}</Label>
-                <span className="text-[10px] text-muted-foreground">({t('linkedinOptional')})</span>
-              </div>
-              <Input id="linkedin" name="linkedin" value={formData.linkedin} onChange={handleChange} placeholder={t('linkedinPlaceholder')} disabled={isGenerating} />
+              <Label htmlFor="linkedin">{t('linkedin')}</Label>
+              <Input id="linkedin" name="linkedin" value={formData.linkedin} onChange={handleChange}
+                placeholder={t('linkedinPlaceholder')} disabled={isGenerating} />
             </div>
           </div>
 
           {/* Professional */}
           <SectionTitle>{t('sectionProfessional')}</SectionTitle>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1 col-span-2 sm:col-span-1">
-              <Label>{t('targetCountry')}</Label>
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setCountryOpen((v) => !v)}
-                  disabled={isGenerating}
-                  className="flex items-center justify-between w-full h-9 px-3 text-sm border border-input rounded-md bg-background hover:bg-muted/40 transition-colors disabled:opacity-50"
-                >
-                  <span>{t(formData.targetCountry)}</span>
-                  <ChevronDown className="h-4 w-4 text-muted-foreground" />
-                </button>
-                {countryOpen && (
-                  <div className="absolute z-20 top-full left-0 right-0 mt-1 bg-popover border border-border rounded-md shadow-lg overflow-hidden">
-                    {COUNTRIES.map((key) => (
-                      <button key={key} type="button"
-                        onClick={() => { setFormData((p) => ({ ...p, targetCountry: key })); setCountryOpen(false); }}
-                        className={`w-full text-left px-3 py-2 text-sm hover:bg-muted transition-colors ${formData.targetCountry === key ? 'font-semibold text-primary bg-primary/5' : ''}`}
-                      >
-                        {t(key)}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
+          {/* Country selector — full width, prominent */}
+          <div className="space-y-1.5">
+            <Label htmlFor="targetCountry" className="flex items-center gap-1.5">
+              {t('targetCountry')} *
+              <span className="text-[10px] font-normal text-muted-foreground">(adapts CV format to local standards)</span>
+            </Label>
+            <CountryCombobox
+              value={formData.targetCountry}
+              onChange={(name) => {
+                setFormData((prev) => ({ ...prev, targetCountry: name }));
+                if (errors.targetCountry) setErrors((prev) => ({ ...prev, targetCountry: '' }));
+              }}
+              disabled={isGenerating}
+            />
+            {errors.targetCountry && <p className="text-xs text-destructive">{errors.targetCountry}</p>}
           </div>
 
           <div className="space-y-1">
             <Label htmlFor="summary">{t('summary')}</Label>
-            <Textarea id="summary" name="summary" value={formData.summary} onChange={handleChange} placeholder={t('summaryPlaceholder')} disabled={isGenerating} rows={3} className="resize-none" />
+            <Textarea id="summary" name="summary" value={formData.summary} onChange={handleChange}
+              placeholder={t('summaryPlaceholder')} disabled={isGenerating} rows={3} className="resize-none" />
           </div>
 
           {/* Background */}
@@ -364,32 +422,33 @@ const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, t
           <div className="space-y-3">
             <div className="space-y-1">
               <Label htmlFor="experience">{t('experience')}</Label>
-              <Textarea id="experience" name="experience" value={formData.experience} onChange={handleChange} placeholder={t('experiencePlaceholder')} disabled={isGenerating} rows={4} className="resize-none" />
+              <Textarea id="experience" name="experience" value={formData.experience} onChange={handleChange}
+                placeholder={t('experiencePlaceholder')} disabled={isGenerating} rows={4} className="resize-none" />
             </div>
-
             <div className="space-y-1">
               <Label htmlFor="education">{t('education')}</Label>
-              <Textarea id="education" name="education" value={formData.education} onChange={handleChange} placeholder={t('educationPlaceholder')} disabled={isGenerating} rows={2} className="resize-none" />
+              <Textarea id="education" name="education" value={formData.education} onChange={handleChange}
+                placeholder={t('educationPlaceholder')} disabled={isGenerating} rows={2} className="resize-none" />
             </div>
-
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
                 <Label htmlFor="skills">{t('skills')}</Label>
-                <Input id="skills" name="skills" value={formData.skills} onChange={handleChange} placeholder={t('skillsPlaceholder')} disabled={isGenerating} />
+                <Input id="skills" name="skills" value={formData.skills} onChange={handleChange}
+                  placeholder={t('skillsPlaceholder')} disabled={isGenerating} />
               </div>
               <div className="space-y-1">
                 <Label htmlFor="languages">{t('languages')}</Label>
-                <Input id="languages" name="languages" value={formData.languages} onChange={handleChange} placeholder={t('languagesPlaceholder')} disabled={isGenerating} />
+                <Input id="languages" name="languages" value={formData.languages} onChange={handleChange}
+                  placeholder={t('languagesPlaceholder')} disabled={isGenerating} />
               </div>
             </div>
-
             <div className="space-y-1">
               <Label htmlFor="certifications">{t('certifications')}</Label>
-              <Input id="certifications" name="certifications" value={formData.certifications} onChange={handleChange} placeholder={t('certificationsPlaceholder')} disabled={isGenerating} />
+              <Input id="certifications" name="certifications" value={formData.certifications} onChange={handleChange}
+                placeholder={t('certificationsPlaceholder')} disabled={isGenerating} />
             </div>
           </div>
 
-          {/* Generate button */}
           <Button type="submit" disabled={isGenerating} className="w-full gap-2 active:scale-[0.98] transition-all" size="lg">
             {isGenerating ? (
               <>
@@ -407,16 +466,6 @@ const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, t
             )}
           </Button>
         </>
-      )}
-
-      {/* Import mode footer */}
-      {mode === 'import' && (
-        <p className="text-center text-xs text-muted-foreground pt-1">
-          {t('importOrDivider')} —{' '}
-          <button type="button" onClick={() => setMode('manual')} className="text-primary underline underline-offset-2 hover:no-underline">
-            {t('importFillManually')}
-          </button>
-        </p>
       )}
     </form>
   );
