@@ -36,5 +36,5 @@ waitForPort = 5000
   
 [deployment]
 deploymentTarget = "autoscale"
-run = ["bash", "-c", "NODE_ENV=production node apps/api/src/main.js"]
-build = ["bash", "-c", "npm run build --prefix apps/web"]
+run = ["node", "apps/api/src/main.js"]
+build = ["npm", "run", "build", "--prefix", "apps/web"]
