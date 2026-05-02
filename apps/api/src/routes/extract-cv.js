@@ -142,12 +142,13 @@ extractRouter.post('/', upload.single('cvFile'), async (req, res) => {
       const pdfData = await pdfParse(buffer);
       const text = pdfData.text.trim();
       if (!text || text.length < 20) {
-        // PDF might be scanned — try vision on first page via base64
-        const base64 = buffer.toString('base64');
-        rawResult = await extractWithVision(openai, base64, 'application/pdf');
-      } else {
-        rawResult = await extractWithText(openai, text);
+        // Scanned / image-only PDF — not supported by vision API
+        return res.status(422).json({
+          success: false,
+          error: 'Ce PDF est scanné (image) et ne contient pas de texte extractible. Veuillez convertir votre CV en PDF texte, ou prendre une capture d\'écran (PNG/JPG) de votre CV.',
+        });
       }
+      rawResult = await extractWithText(openai, text);
 
     } else if (mimetype === 'text/plain') {
       const text = buffer.toString('utf-8');

@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertCircle, Sparkles, X, User, ChevronDown, FileUp, PenLine } from 'lucide-react';
+import { AlertCircle, Sparkles, X, Camera, ChevronDown, FileUp, PenLine, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import CVImport from '@/components/CVImport.jsx';
 import apiServerClient from '@/lib/apiServerClient.js';
@@ -33,7 +33,6 @@ const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, t
   const [errors, setErrors] = useState({});
   const [apiKeyError, setApiKeyError] = useState(false);
   const [photoPreview, setPhotoPreview] = useState(null);
-  const [isDragging, setIsDragging] = useState(false);
   const [countryOpen, setCountryOpen] = useState(false);
   const [mode, setMode] = useState('import'); // 'import' | 'manual'
   const fileInputRef = useRef(null);
@@ -57,7 +56,8 @@ const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, t
     reader.readAsDataURL(file);
   };
 
-  const removePhoto = () => {
+  const removePhoto = (e) => {
+    e.stopPropagation();
     setPhotoPreview(null);
     if (onPhotoChange) onPhotoChange(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
@@ -198,58 +198,104 @@ const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, t
         />
       )}
 
-      {/* ── Form fields (always visible after import, or in manual mode) ── */}
+      {/* ── Manual form ── */}
       {mode === 'manual' && (
         <>
-          {/* Photo */}
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
-              <Label>{t('photoLabel')}</Label>
-              <span className="text-[10px] bg-muted text-muted-foreground px-2 py-0.5 rounded-full">
-                {t('photoOptional')}
-              </span>
-            </div>
-            {photoPreview ? (
-              <div className="flex items-center gap-3 p-3 border border-border rounded-xl bg-muted/30">
-                <img src={photoPreview} alt={t('photoPreview')} className="w-14 h-14 rounded-full object-cover border-2 border-primary/30 flex-shrink-0" />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium">Photo ajoutée</p>
-                  <p className="text-xs text-muted-foreground">Incluse dans le CV</p>
-                </div>
-                <button type="button" onClick={removePhoto} disabled={isGenerating} className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors">
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-            ) : (
+          {/* ── Profile header: photo + name + job title ── */}
+          <div className="flex items-start gap-4 p-4 rounded-xl bg-muted/40 border border-border">
+            {/* Avatar zone */}
+            <div className="flex-shrink-0">
               <div
                 onClick={() => !isGenerating && fileInputRef.current?.click()}
-                onDrop={(e) => { e.preventDefault(); setIsDragging(false); processPhotoFile(e.dataTransfer.files[0]); }}
-                onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
-                onDragLeave={() => setIsDragging(false)}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl border-2 border-dashed cursor-pointer transition-all ${isDragging ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50 hover:bg-muted/30'} ${isGenerating ? 'opacity-50 cursor-not-allowed' : ''}`}
+                onDrop={(e) => { e.preventDefault(); processPhotoFile(e.dataTransfer.files[0]); }}
+                onDragOver={(e) => e.preventDefault()}
+                title={photoPreview ? t('photoPreview') : t('photoUpload')}
+                className={`relative w-20 h-20 rounded-full border-2 border-dashed flex items-center justify-center cursor-pointer group transition-all overflow-hidden ${
+                  photoPreview
+                    ? 'border-transparent'
+                    : 'border-border hover:border-primary/60 bg-background hover:bg-primary/5'
+                } ${isGenerating ? 'opacity-50 cursor-not-allowed' : ''}`}
               >
-                <div className="w-9 h-9 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
-                  <User className="h-4 w-4 text-muted-foreground" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium">{t('photoUpload')}</p>
-                  <p className="text-xs text-muted-foreground">{t('photoFormats')}</p>
-                </div>
+                {photoPreview ? (
+                  <>
+                    <img
+                      src={photoPreview}
+                      alt={t('photoPreview')}
+                      className="w-full h-full object-cover rounded-full"
+                    />
+                    {/* Overlay on hover */}
+                    <div className="absolute inset-0 rounded-full bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                      <Camera className="h-5 w-5 text-white" />
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex flex-col items-center gap-1 text-muted-foreground group-hover:text-primary transition-colors">
+                    <Camera className="h-6 w-6" />
+                    <span className="text-[9px] font-medium text-center leading-tight">
+                      {t('photoOptional')}
+                    </span>
+                  </div>
+                )}
               </div>
-            )}
-            <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => processPhotoFile(e.target.files[0])} disabled={isGenerating} className="hidden" />
+
+              {/* Remove button */}
+              {photoPreview && (
+                <button
+                  type="button"
+                  onClick={removePhoto}
+                  disabled={isGenerating}
+                  className="mt-1.5 w-full flex items-center justify-center gap-1 text-[10px] text-muted-foreground hover:text-destructive transition-colors"
+                >
+                  <Trash2 className="h-3 w-3" />
+                  {t('photoRemove')}
+                </button>
+              )}
+            </div>
+
+            {/* Name + Job title stacked */}
+            <div className="flex-1 space-y-2 min-w-0">
+              <div className="space-y-1">
+                <Label htmlFor="name" className="text-xs">{t('fullName')} *</Label>
+                <Input
+                  id="name"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  placeholder={t('fullNamePlaceholder')}
+                  disabled={isGenerating}
+                  className={`h-9 ${errors.name ? 'border-destructive' : ''}`}
+                />
+                {errors.name && <p className="text-xs text-destructive">{errors.name}</p>}
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="jobTitle" className="text-xs">{t('jobTitle')} *</Label>
+                <Input
+                  id="jobTitle"
+                  name="jobTitle"
+                  value={formData.jobTitle}
+                  onChange={handleChange}
+                  placeholder={t('jobTitlePlaceholder')}
+                  disabled={isGenerating}
+                  className={`h-9 ${errors.jobTitle ? 'border-destructive' : ''}`}
+                />
+                {errors.jobTitle && <p className="text-xs text-destructive">{errors.jobTitle}</p>}
+              </div>
+            </div>
           </div>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={(e) => processPhotoFile(e.target.files[0])}
+            disabled={isGenerating}
+            className="hidden"
+          />
 
           {/* Personal info */}
           <SectionTitle>{t('sectionPersonal')}</SectionTitle>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="col-span-2 space-y-1">
-              <Label htmlFor="name">{t('fullName')} *</Label>
-              <Input id="name" name="name" value={formData.name} onChange={handleChange} placeholder={t('fullNamePlaceholder')} disabled={isGenerating} className={errors.name ? 'border-destructive' : ''} />
-              {errors.name && <p className="text-xs text-destructive">{errors.name}</p>}
-            </div>
-
             <div className="space-y-1">
               <Label htmlFor="email">{t('email')} *</Label>
               <Input id="email" name="email" type="email" value={formData.email} onChange={handleChange} placeholder={t('emailPlaceholder')} disabled={isGenerating} className={errors.email ? 'border-destructive' : ''} />
@@ -279,35 +325,31 @@ const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, t
           <SectionTitle>{t('sectionProfessional')}</SectionTitle>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <Label htmlFor="jobTitle">{t('jobTitle')} *</Label>
-              <Input id="jobTitle" name="jobTitle" value={formData.jobTitle} onChange={handleChange} placeholder={t('jobTitlePlaceholder')} disabled={isGenerating} className={errors.jobTitle ? 'border-destructive' : ''} />
-              {errors.jobTitle && <p className="text-xs text-destructive">{errors.jobTitle}</p>}
-            </div>
-
-            <div className="space-y-1 relative">
+            <div className="space-y-1 col-span-2 sm:col-span-1">
               <Label>{t('targetCountry')}</Label>
-              <button
-                type="button"
-                onClick={() => setCountryOpen((v) => !v)}
-                disabled={isGenerating}
-                className="flex items-center justify-between w-full h-9 px-3 text-sm border border-input rounded-md bg-background hover:bg-muted/40 transition-colors disabled:opacity-50"
-              >
-                <span>{t(formData.targetCountry)}</span>
-                <ChevronDown className="h-4 w-4 text-muted-foreground" />
-              </button>
-              {countryOpen && (
-                <div className="absolute z-20 top-full left-0 right-0 mt-1 bg-popover border border-border rounded-md shadow-lg overflow-hidden">
-                  {COUNTRIES.map((key) => (
-                    <button key={key} type="button"
-                      onClick={() => { setFormData((p) => ({ ...p, targetCountry: key })); setCountryOpen(false); }}
-                      className={`w-full text-left px-3 py-2 text-sm hover:bg-muted transition-colors ${formData.targetCountry === key ? 'font-semibold text-primary bg-primary/5' : ''}`}
-                    >
-                      {t(key)}
-                    </button>
-                  ))}
-                </div>
-              )}
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setCountryOpen((v) => !v)}
+                  disabled={isGenerating}
+                  className="flex items-center justify-between w-full h-9 px-3 text-sm border border-input rounded-md bg-background hover:bg-muted/40 transition-colors disabled:opacity-50"
+                >
+                  <span>{t(formData.targetCountry)}</span>
+                  <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                </button>
+                {countryOpen && (
+                  <div className="absolute z-20 top-full left-0 right-0 mt-1 bg-popover border border-border rounded-md shadow-lg overflow-hidden">
+                    {COUNTRIES.map((key) => (
+                      <button key={key} type="button"
+                        onClick={() => { setFormData((p) => ({ ...p, targetCountry: key })); setCountryOpen(false); }}
+                        className={`w-full text-left px-3 py-2 text-sm hover:bg-muted transition-colors ${formData.targetCountry === key ? 'font-semibold text-primary bg-primary/5' : ''}`}
+                      >
+                        {t(key)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
@@ -346,30 +388,28 @@ const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, t
               <Input id="certifications" name="certifications" value={formData.certifications} onChange={handleChange} placeholder={t('certificationsPlaceholder')} disabled={isGenerating} />
             </div>
           </div>
+
+          {/* Generate button */}
+          <Button type="submit" disabled={isGenerating} className="w-full gap-2 active:scale-[0.98] transition-all" size="lg">
+            {isGenerating ? (
+              <>
+                <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+                {t('generating')}
+              </>
+            ) : (
+              <>
+                <Sparkles className="h-4 w-4" />
+                {t('generateButton')}
+              </>
+            )}
+          </Button>
         </>
       )}
 
-      {/* Generate button — always visible when in manual mode */}
-      {mode === 'manual' && (
-        <Button type="submit" disabled={isGenerating} className="w-full gap-2 active:scale-[0.98] transition-all" size="lg">
-          {isGenerating ? (
-            <>
-              <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-              </svg>
-              {t('generating')}
-            </>
-          ) : (
-            <>
-              <Sparkles className="h-4 w-4" />
-              {t('generateButton')}
-            </>
-          )}
-        </Button>
-      )}
-
-      {/* In import mode, show a CTA to go fill the form after extraction hint */}
+      {/* Import mode footer */}
       {mode === 'import' && (
         <p className="text-center text-xs text-muted-foreground pt-1">
           {t('importOrDivider')} —{' '}
