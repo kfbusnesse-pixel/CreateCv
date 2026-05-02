@@ -92,6 +92,13 @@ const translations = {
     templateModernDesc: 'Bold & contemporary',
     templateMinimalDesc: 'Clean & elegant',
 
+    photoLabel: 'Profile Photo',
+    photoOptional: 'Optional',
+    photoUpload: 'Click to upload or drag & drop',
+    photoFormats: 'JPG, PNG, WEBP — max 2 MB',
+    photoRemove: 'Remove photo',
+    photoPreview: 'Profile photo preview',
+
     formTitle: 'Enter Your Information',
     fullName: 'Full Name',
     fullNamePlaceholder: 'Enter your full name',
@@ -247,6 +254,13 @@ const translations = {
     templateClassicDesc: 'Traditionnel & fiable',
     templateModernDesc: 'Audacieux & contemporain',
     templateMinimalDesc: 'Épuré & élégant',
+
+    photoLabel: 'Photo de profil',
+    photoOptional: 'Facultatif',
+    photoUpload: 'Cliquez pour importer ou glissez-déposez',
+    photoFormats: 'JPG, PNG, WEBP — max 2 Mo',
+    photoRemove: 'Supprimer la photo',
+    photoPreview: 'Aperçu de la photo de profil',
 
     formTitle: 'Entrez vos informations',
     fullName: 'Nom complet',
@@ -404,6 +418,13 @@ const translations = {
     templateModernDesc: 'Audaz y contemporáneo',
     templateMinimalDesc: 'Limpio y elegante',
 
+    photoLabel: 'Foto de perfil',
+    photoOptional: 'Opcional',
+    photoUpload: 'Haz clic para subir o arrastra y suelta',
+    photoFormats: 'JPG, PNG, WEBP — máx 2 MB',
+    photoRemove: 'Eliminar foto',
+    photoPreview: 'Vista previa de la foto de perfil',
+
     formTitle: 'Ingresa tu información',
     fullName: 'Nombre completo',
     fullNamePlaceholder: 'Ingresa tu nombre completo',
@@ -559,6 +580,13 @@ const translations = {
     templateClassicDesc: 'تقليدي وموثوق',
     templateModernDesc: 'جريء ومعاصر',
     templateMinimalDesc: 'نظيف وأنيق',
+
+    photoLabel: 'الصورة الشخصية',
+    photoOptional: 'اختياري',
+    photoUpload: 'انقر للتحميل أو اسحب وأفلت',
+    photoFormats: 'JPG، PNG، WEBP — الحد الأقصى 2 ميغابايت',
+    photoRemove: 'إزالة الصورة',
+    photoPreview: 'معاينة الصورة الشخصية',
 
     formTitle: 'أدخل معلوماتك',
     fullName: 'الاسم الكامل',

@@ -1,16 +1,16 @@
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext.jsx';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertCircle, Sparkles } from 'lucide-react';
+import { AlertCircle, Sparkles, Upload, X, User } from 'lucide-react';
 import { toast } from 'sonner';
 import apiServerClient from '@/lib/apiServerClient.js';
 
-const CVForm = ({ onCVGenerated, isGenerating, setIsGenerating, template = 'classic' }) => {
+const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, template = 'classic' }) => {
   const { language, t } = useLanguage();
   const [formData, setFormData] = useState({
     name: '',
@@ -22,6 +22,9 @@ const CVForm = ({ onCVGenerated, isGenerating, setIsGenerating, template = 'clas
   });
   const [errors, setErrors] = useState({});
   const [apiKeyError, setApiKeyError] = useState(false);
+  const [photoPreview, setPhotoPreview] = useState(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const fileInputRef = useRef(null);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -29,6 +32,48 @@ const CVForm = ({ onCVGenerated, isGenerating, setIsGenerating, template = 'clas
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: '' }));
     }
+  };
+
+  const processPhotoFile = (file) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please upload an image file (JPG, PNG, WEBP)');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error('Image too large. Maximum size is 2 MB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const base64 = e.target.result;
+      setPhotoPreview(base64);
+      if (onPhotoChange) onPhotoChange(base64);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handlePhotoChange = (e) => {
+    processPhotoFile(e.target.files[0]);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+    processPhotoFile(e.dataTransfer.files[0]);
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = () => setIsDragging(false);
+
+  const removePhoto = () => {
+    setPhotoPreview(null);
+    if (onPhotoChange) onPhotoChange(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   const validate = () => {
@@ -126,6 +171,73 @@ const CVForm = ({ onCVGenerated, isGenerating, setIsGenerating, template = 'clas
           </AlertDescription>
         </Alert>
       )}
+
+      {/* Photo upload */}
+      <div className="space-y-1.5">
+        <div className="flex items-center gap-2">
+          <Label>{t('photoLabel')}</Label>
+          <span className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded-full">
+            {t('photoOptional')}
+          </span>
+        </div>
+
+        {photoPreview ? (
+          <div className="flex items-center gap-4 p-3 border border-border rounded-xl bg-muted/30">
+            <img
+              src={photoPreview}
+              alt={t('photoPreview')}
+              className="w-16 h-16 rounded-full object-cover border-2 border-primary/30 shadow-sm flex-shrink-0"
+            />
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-foreground">Photo uploaded</p>
+              <p className="text-xs text-muted-foreground">Will appear in your CV</p>
+            </div>
+            <button
+              type="button"
+              onClick={removePhoto}
+              disabled={isGenerating}
+              className="flex-shrink-0 p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+              aria-label={t('photoRemove')}
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        ) : (
+          <div
+            onClick={() => !isGenerating && fileInputRef.current?.click()}
+            onDrop={handleDrop}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            className={`relative flex flex-col items-center justify-center gap-2 p-5 rounded-xl border-2 border-dashed cursor-pointer transition-all duration-200 ${
+              isDragging
+                ? 'border-primary bg-primary/5 scale-[1.01]'
+                : 'border-border hover:border-primary/50 hover:bg-muted/40'
+            } ${isGenerating ? 'opacity-50 cursor-not-allowed' : ''}`}
+          >
+            <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+              {isDragging ? (
+                <Upload className="h-5 w-5 text-primary" />
+              ) : (
+                <User className="h-5 w-5 text-muted-foreground" />
+              )}
+            </div>
+            <div className="text-center">
+              <p className="text-sm font-medium text-foreground">{t('photoUpload')}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{t('photoFormats')}</p>
+            </div>
+          </div>
+        )}
+
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={handlePhotoChange}
+          disabled={isGenerating}
+          className="hidden"
+          aria-label={t('photoLabel')}
+        />
+      </div>
 
       <div className="space-y-1.5">
         <Label htmlFor="name">{t('fullName')} *</Label>

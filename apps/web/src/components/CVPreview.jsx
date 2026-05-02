@@ -11,11 +11,14 @@ import html2pdf from 'html2pdf.js';
 const templateStyles = {
   classic: `
     .cv-doc { font-family: Georgia, "Times New Roman", serif; color: #1a202c; }
+    .cv-doc .cv-photo-wrap { float: right; margin: 0 0 1rem 1.5rem; }
+    .cv-doc .cv-photo { width: 90px; height: 90px; border-radius: 50%; object-fit: cover;
+      border: 3px solid #bee3f8; }
     .cv-doc h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 0.2rem; color: #1a202c; }
     .cv-doc h2 { font-size: 1.05rem; font-weight: 400; color: #4a5568; margin-bottom: 1rem; }
     .cv-doc h3 { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
       color: #2b6cb0; border-bottom: 1.5px solid #bee3f8; padding-bottom: 0.2rem;
-      margin-top: 1.25rem; margin-bottom: 0.5rem; }
+      margin-top: 1.25rem; margin-bottom: 0.5rem; clear: both; }
     .cv-doc p { font-size: 0.88rem; line-height: 1.65; color: #2d3748; margin-bottom: 0.35rem; }
     .cv-doc ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 0.5rem; }
     .cv-doc li { font-size: 0.88rem; line-height: 1.65; color: #2d3748; margin-bottom: 0.2rem; }
@@ -23,6 +26,9 @@ const templateStyles = {
   `,
   modern: `
     .cv-doc { font-family: "Inter", "Segoe UI", system-ui, sans-serif; color: #1e293b; }
+    .cv-doc .cv-photo-wrap { text-align: center; margin-bottom: 1rem; }
+    .cv-doc .cv-photo { width: 80px; height: 80px; border-radius: 50%; object-fit: cover;
+      border: 3px solid #fff; box-shadow: 0 0 0 3px #3b82f6; }
     .cv-doc h1 { font-size: 1.6rem; font-weight: 800; margin-bottom: 0.2rem; color: #0f172a;
       letter-spacing: -0.02em; }
     .cv-doc h2 { font-size: 1rem; font-weight: 500; color: #64748b; margin-bottom: 1.25rem; }
@@ -39,11 +45,14 @@ const templateStyles = {
   `,
   minimal: `
     .cv-doc { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #111827; }
+    .cv-doc .cv-photo-wrap { float: right; margin: 0 0 0.75rem 1.5rem; }
+    .cv-doc .cv-photo { width: 72px; height: 72px; border-radius: 8px; object-fit: cover;
+      border: 1px solid #e5e7eb; }
     .cv-doc h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 0.15rem; color: #111827;
       letter-spacing: -0.03em; }
     .cv-doc h2 { font-size: 0.95rem; font-weight: 400; color: #6b7280; margin-bottom: 1rem; }
     .cv-doc h3 { font-size: 0.82rem; font-weight: 600; color: #374151;
-      margin-top: 1.25rem; margin-bottom: 0.4rem;
+      margin-top: 1.25rem; margin-bottom: 0.4rem; clear: both;
       border-bottom: 1px solid #e5e7eb; padding-bottom: 0.2rem; }
     .cv-doc p { font-size: 0.875rem; line-height: 1.65; color: #4b5563; margin-bottom: 0.35rem; }
     .cv-doc ul { list-style-type: none; padding-left: 0; margin-bottom: 0.5rem; }
@@ -54,9 +63,25 @@ const templateStyles = {
   `,
 };
 
-const CVPreview = ({ cvContent, isGenerating, template = 'classic' }) => {
+function injectPhoto(html, photo, template) {
+  if (!photo) return html;
+
+  let photoHtml = '';
+
+  if (template === 'modern') {
+    photoHtml = `<div class="cv-photo-wrap"><img class="cv-photo" src="${photo}" alt="Profile photo" /></div>`;
+    return photoHtml + html;
+  }
+
+  photoHtml = `<div class="cv-photo-wrap"><img class="cv-photo" src="${photo}" alt="Profile photo" /></div>`;
+  return photoHtml + html;
+}
+
+const CVPreview = ({ cvContent, isGenerating, template = 'classic', photo = null }) => {
   const { t } = useLanguage();
   const [isDownloading, setIsDownloading] = useState(false);
+
+  const renderedContent = cvContent ? injectPhoto(cvContent, photo, template) : '';
 
   const handleDownload = async () => {
     if (!cvContent) {
@@ -133,12 +158,12 @@ const CVPreview = ({ cvContent, isGenerating, template = 'classic' }) => {
 
       <div
         id="cv-content"
-        className="bg-white text-gray-900 p-8 rounded-lg shadow-sm border min-h-[700px] cv-doc"
+        className="bg-white text-gray-900 p-8 rounded-lg shadow-sm border min-h-[700px] cv-doc overflow-hidden"
       >
         <style>{templateStyles[template] || templateStyles.classic}</style>
         <div
           className="cv-doc"
-          dangerouslySetInnerHTML={{ __html: cvContent }}
+          dangerouslySetInnerHTML={{ __html: renderedContent }}
         />
       </div>
     </div>

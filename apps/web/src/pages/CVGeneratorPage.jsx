@@ -14,10 +14,7 @@ const CVGeneratorPage = () => {
   const [cvContent, setCvContent] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState('classic');
-
-  const handleCVGenerated = (content) => {
-    setCvContent(content);
-  };
+  const [photo, setPhoto] = useState(null);
 
   return (
     <>
@@ -44,7 +41,8 @@ const CVGeneratorPage = () => {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               <div className="bg-card rounded-2xl shadow-sm border p-6 lg:p-8">
                 <CVForm
-                  onCVGenerated={handleCVGenerated}
+                  onCVGenerated={setCvContent}
+                  onPhotoChange={setPhoto}
                   isGenerating={isGenerating}
                   setIsGenerating={setIsGenerating}
                   template={selectedTemplate}
@@ -59,6 +57,7 @@ const CVGeneratorPage = () => {
                     cvContent={cvContent}
                     isGenerating={isGenerating}
                     template={selectedTemplate}
+                    photo={photo}
                   />
                 )}
               </div>
