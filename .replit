@@ -57,3 +57,8 @@ externalPort = 80
 [[ports]]
 localPort = 8080
 externalPort = 8080
+
+[deployment]
+deploymentTarget = "autoscale"
+run = ["bash", "-c", "NODE_ENV=production PORT=5000 node apps/api/src/main.js"]
+build = ["bash", "-c", "npm run build --prefix apps/web"]
