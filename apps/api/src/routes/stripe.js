@@ -42,16 +42,14 @@ router.post('/checkout', async (req, res) => {
 
     const stripe = await getUncachableStripeClient();
 
-    // Find product by templateKey metadata
-    const searchResult = await stripe.products.search({
-      query: `metadata['templateKey']:'${templateKey}' AND active:'true'`,
-    });
+    // List all active products and find by metadata.templateKey
+    const allProducts = await stripe.products.list({ active: true, limit: 100 });
+    const product = allProducts.data.find(p => p.metadata?.templateKey === templateKey);
 
-    if (!searchResult.data.length) {
+    if (!product) {
       return res.status(404).json({ error: `Product not found for template: ${templateKey}` });
     }
 
-    const product = searchResult.data[0];
     const prices = await stripe.prices.list({ product: product.id, active: true, limit: 1 });
 
     if (!prices.data.length) {

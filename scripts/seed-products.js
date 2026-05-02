@@ -1,8 +1,6 @@
 /**
  * Seed script — creates the 4 CurriculAI CV template products in Stripe.
- *
- * Run once after connecting the Stripe integration:
- *   node scripts/seed-products.js
+ * Run once after connecting Stripe:  node scripts/seed-products.js
  */
 
 import 'dotenv/config';
@@ -13,25 +11,25 @@ const TEMPLATES = [
     templateKey: 'simple',
     name: 'Simple CV',
     description: 'Clean, one-page CV template — perfect to get started.',
-    price: 499, // €4.99
+    price: 499,
   },
   {
     templateKey: 'professional',
     name: 'Professional CV',
     description: 'Elegant dark header design, ATS-friendly and convincing.',
-    price: 799, // €7.99
+    price: 799,
   },
   {
     templateKey: 'premium',
     name: 'Premium CV',
     description: 'Modern purple design with visual skills bars.',
-    price: 999, // €9.99
+    price: 999,
   },
   {
     templateKey: 'premium-cover',
     name: 'Premium CV + Cover Letter',
     description: 'Full CV with matching cover letter — both AI-generated.',
-    price: 1299, // €12.99
+    price: 1299,
   },
 ];
 
@@ -41,14 +39,14 @@ async function seedProducts() {
     console.log('Connected to Stripe. Creating products...\n');
 
     for (const tpl of TEMPLATES) {
-      // Check if product already exists
       const existing = await stripe.products.search({
         query: `metadata['templateKey']:'${tpl.templateKey}' AND active:'true'`,
       });
 
       if (existing.data.length > 0) {
         const p = existing.data[0];
-        console.log(`✓ Already exists: ${tpl.name} (${p.id})`);
+        const prices = await stripe.prices.list({ product: p.id, active: true, limit: 1 });
+        console.log(`✓ Already exists: ${tpl.name} (${p.id}) — price: ${prices.data[0]?.id}`);
         continue;
       }
 
