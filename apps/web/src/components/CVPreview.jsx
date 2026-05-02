@@ -1,14 +1,13 @@
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext.jsx';
 import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Download, FileText, Lock, ShieldCheck, CreditCard } from 'lucide-react';
+import { Download, FileText, ShieldCheck, CreditCard, Pencil, CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
 import html2pdf from 'html2pdf.js';
 
-/* ─── Template style map ───────────────────────────────────────── */
+/* ─── Template styles ──────────────────────────────────────────── */
 const templateStyles = {
   simple: `
     .cv-doc { font-family: Georgia, "Times New Roman", serif; color: #1a202c; }
@@ -62,84 +61,45 @@ const templateStyles = {
   `,
 };
 
-/* ─── Inject photo into HTML ───────────────────────────────────── */
-function injectPhoto(html, photo, template) {
+function injectPhoto(html, photo) {
   if (!photo) return html;
-  const photoHtml = `<div class="cv-photo-wrap"><img class="cv-photo" src="${photo}" alt="Profile photo" /></div>`;
-  return photoHtml + html;
+  return `<div class="cv-photo-wrap"><img class="cv-photo" src="${photo}" alt="Profile photo" /></div>` + html;
 }
 
-/* ─── Prevent copy/paste in protected preview ──────────────────── */
-function blockCopy(e) { e.preventDefault(); }
-
 /* ─── Component ─────────────────────────────────────────────────── */
-const CVPreview = ({ cvContent, isGenerating, template = 'simple', photo = null, isPaid = false, onPay }) => {
+const CVPreview = ({ cvContent, isGenerating, template = 'simple', photo = null, isPaid = false, onPay, onEdit }) => {
   const { t } = useLanguage();
   const [isDownloading, setIsDownloading] = useState(false);
-  const contentRef = useRef(null);
 
-  const renderedContent = cvContent ? injectPhoto(cvContent, photo, template) : '';
+  const renderedContent = cvContent ? injectPhoto(cvContent, photo) : '';
+  const style = templateStyles[template] || templateStyles.simple;
 
-  /* Block copy on protected mode */
-  useEffect(() => {
-    if (cvContent && !isPaid) {
-      document.addEventListener('copy', blockCopy);
-      document.addEventListener('cut', blockCopy);
-      return () => {
-        document.removeEventListener('copy', blockCopy);
-        document.removeEventListener('cut', blockCopy);
-      };
-    }
-  }, [cvContent, isPaid]);
-
-  const handleDownload = async () => {
-    if (!cvContent || !isPaid) return;
-    setIsDownloading(true);
-    try {
-      const element = document.getElementById('cv-content');
-      const opt = {
-        margin: [0.75, 0.75, 0.75, 0.75],
-        filename: 'cv-professionnel.pdf',
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
-      };
-      await html2pdf().set(opt).from(element).save();
-      toast.success(t('cvGenerated'));
-    } catch (err) {
-      console.error('PDF error:', err);
-      toast.error('Failed to generate PDF');
-    } finally {
-      setIsDownloading(false);
-    }
-  };
-
-  /* ── Loading state */
+  /* ── Loading */
   if (isGenerating) {
     return (
-      <div className="space-y-5">
+      <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <Skeleton className="h-8 w-48" />
-          <Skeleton className="h-10 w-40" />
+          <Skeleton className="h-7 w-44" />
+          <Skeleton className="h-9 w-36" />
         </div>
-        <Separator />
-        <div className="space-y-3">
+        <div className="space-y-3 pt-2">
           <Skeleton className="h-10 w-3/4" />
           <Skeleton className="h-5 w-1/2" />
           <Skeleton className="h-28 w-full" />
           <Skeleton className="h-20 w-full" />
           <Skeleton className="h-20 w-full" />
+          <Skeleton className="h-16 w-full" />
         </div>
       </div>
     );
   }
 
-  /* ── Empty state */
+  /* ── Empty */
   if (!cvContent) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center gap-3">
         <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center">
-          <FileText className="h-8 w-8 text-muted-foreground/50" />
+          <FileText className="h-8 w-8 text-muted-foreground/40" />
         </div>
         <p className="text-base font-medium text-muted-foreground">{t('noCV')}</p>
         <p className="text-sm text-muted-foreground/70">{t('noCVSub')}</p>
@@ -147,133 +107,114 @@ const CVPreview = ({ cvContent, isGenerating, template = 'simple', photo = null,
     );
   }
 
-  const style = templateStyles[template] || templateStyles.simple;
+  /* ── Download handler (paid only) */
+  const handleDownload = async () => {
+    if (!isPaid) return;
+    setIsDownloading(true);
+    try {
+      const element = document.getElementById('cv-content-print');
+      await html2pdf().set({
+        margin: [0.75, 0.75, 0.75, 0.75],
+        filename: 'cv-professionnel.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
+      }).from(element).save();
+      toast.success(t('cvGenerated'));
+    } catch {
+      toast.error('Failed to generate PDF');
+    } finally {
+      setIsDownloading(false);
+    }
+  };
 
-  /* ── Protected mode */
-  if (!isPaid) {
-    return (
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold">{t('previewProtected')}</h2>
-            <span className="flex items-center gap-1 text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-medium">
-              <Lock className="h-3 w-3" />
-              {t('previewLockedLabel')}
+  /* ── Full CV view (paid or unpaid — always readable) */
+  return (
+    <div className="space-y-4">
+
+      {/* ── Action bar ── */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <h2 className="text-lg font-semibold">{t('previewTitle')}</h2>
+          {isPaid && (
+            <span className="flex items-center gap-1 text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-medium">
+              <CheckCircle2 className="h-3 w-3" />
+              {t('paymentOneTime')}
             </span>
-          </div>
+          )}
         </div>
 
-        <Separator />
-
-        {/* Partially visible + blurred CV */}
-        <div className="relative rounded-lg overflow-hidden border shadow-sm">
-          {/* CV content — only top portion visible */}
-          <div
-            className="bg-white p-8"
-            style={{
-              userSelect: 'none',
-              WebkitUserSelect: 'none',
-              maxHeight: '380px',
-              overflow: 'hidden',
-              pointerEvents: 'none',
-            }}
-            onContextMenu={(e) => e.preventDefault()}
-            ref={contentRef}
-          >
-            <style>{style}</style>
-            <div
-              className="cv-doc"
-              dangerouslySetInnerHTML={{ __html: renderedContent }}
-            />
-          </div>
-
-          {/* Blur gradient overlay */}
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background: 'linear-gradient(to bottom, transparent 30%, rgba(255,255,255,0.7) 55%, rgba(255,255,255,0.97) 75%, #ffffff 100%)',
-            }}
-          />
-
-          {/* Diagonal watermark */}
-          <div
-            className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden"
-            style={{ top: '15%' }}
-          >
-            <div
-              style={{
-                transform: 'rotate(-30deg)',
-                fontSize: '1.1rem',
-                fontWeight: 800,
-                color: 'rgba(220, 38, 38, 0.18)',
-                whiteSpace: 'nowrap',
-                letterSpacing: '0.15em',
-                textTransform: 'uppercase',
-                userSelect: 'none',
-                padding: '0.5rem 2rem',
-                border: '2.5px solid rgba(220, 38, 38, 0.13)',
-                borderRadius: '4px',
-              }}
+        <div className="flex items-center gap-2 flex-shrink-0">
+          {/* Modify button — always visible */}
+          {onEdit && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onEdit}
+              className="gap-1.5 text-xs"
             >
-              {t('previewWatermark')}
+              <Pencil className="h-3.5 w-3.5" />
+              {t('editCV') || 'Modifier'}
+            </Button>
+          )}
+
+          {/* Download (paid) or Pay */}
+          {isPaid ? (
+            <Button
+              onClick={handleDownload}
+              disabled={isDownloading}
+              size="sm"
+              className="gap-1.5 text-xs"
+            >
+              <Download className="h-3.5 w-3.5" />
+              {isDownloading ? t('downloading') : t('downloadButton')}
+            </Button>
+          ) : (
+            <Button
+              onClick={onPay}
+              size="sm"
+              className="gap-1.5 text-xs bg-primary hover:bg-primary/90"
+            >
+              <CreditCard className="h-3.5 w-3.5" />
+              {t('payAndDownload')}
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* ── Full CV — always readable ── */}
+      <div
+        id="cv-content-print"
+        className="bg-white text-gray-900 p-8 rounded-xl shadow-sm border min-h-[600px] overflow-hidden"
+      >
+        <style>{style}</style>
+        <div className="cv-doc" dangerouslySetInnerHTML={{ __html: renderedContent }} />
+      </div>
+
+      {/* ── Payment CTA strip (unpaid only) ── */}
+      {!isPaid && (
+        <div className="rounded-xl border border-primary/20 bg-gradient-to-r from-primary/5 to-primary/10 p-4 flex flex-col sm:flex-row items-center gap-3">
+          <div className="flex-1 text-center sm:text-left">
+            <p className="text-sm font-semibold text-foreground">{t('previewPayMsg')}</p>
+            <div className="flex items-center justify-center sm:justify-start gap-3 mt-1 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1">
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+                {t('paymentSecure')}
+              </span>
+              <span>·</span>
+              <span>{t('paymentOneTime')}</span>
             </div>
           </div>
-        </div>
-
-        {/* Payment CTA */}
-        <div className="bg-gradient-to-br from-primary/5 to-primary/10 border border-primary/20 rounded-xl p-5 space-y-3">
-          <p className="text-sm text-center text-foreground font-medium">
-            {t('previewPayMsg')}
-          </p>
           <Button
             onClick={onPay}
-            size="lg"
-            className="w-full gap-2 bg-primary hover:bg-primary/90"
+            className="gap-2 bg-primary hover:bg-primary/90 flex-shrink-0 w-full sm:w-auto"
           >
             <CreditCard className="h-4 w-4" />
             {t('payAndDownload')}
           </Button>
-          <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
-              {t('paymentSecure')}
-            </span>
-            <span>·</span>
-            <span>{t('paymentOneTime')}</span>
-          </div>
         </div>
-      </div>
-    );
-  }
-
-  /* ── Paid / full CV */
-  return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold">{t('previewTitle')}</h2>
-        <Button
-          onClick={handleDownload}
-          disabled={isDownloading}
-          size="sm"
-          className="gap-2 active:scale-[0.98] transition-all"
-        >
-          <Download className="h-4 w-4" />
-          {isDownloading ? t('downloading') : t('downloadButton')}
-        </Button>
-      </div>
-
-      <Separator />
-
-      <div
-        id="cv-content"
-        className="bg-white text-gray-900 p-8 rounded-lg shadow-sm border min-h-[700px] overflow-hidden"
-      >
-        <style>{style}</style>
-        <div
-          className="cv-doc"
-          dangerouslySetInnerHTML={{ __html: renderedContent }}
-        />
-      </div>
+      )}
     </div>
   );
 };

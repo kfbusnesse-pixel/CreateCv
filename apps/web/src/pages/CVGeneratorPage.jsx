@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Helmet } from 'react-helmet';
 import { useLanguage } from '@/contexts/LanguageContext.jsx';
 import Header from '@/components/Header.jsx';
@@ -10,13 +10,6 @@ import LoadingSpinner from '@/components/LoadingSpinner.jsx';
 import TemplateSelector from '@/components/TemplateSelector.jsx';
 import { toast } from 'sonner';
 
-const TEMPLATE_PRICES = {
-  simple: '4.99',
-  professional: '7.99',
-  premium: '9.99',
-  'premium-cover': '12.99',
-};
-
 const CVGeneratorPage = () => {
   const { t } = useLanguage();
   const [cvContent, setCvContent] = useState('');
@@ -25,9 +18,17 @@ const CVGeneratorPage = () => {
   const [photo, setPhoto] = useState(null);
   const [isPaid, setIsPaid] = useState(false);
 
+  const formRef = useRef(null);
+
   const handleCVGenerated = (content) => {
     setCvContent(content);
     setIsPaid(false);
+    // Scroll to preview on mobile after generation
+    if (window.innerWidth < 1024) {
+      setTimeout(() => {
+        document.getElementById('cv-preview-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
   };
 
   const handleTemplateChange = (tmpl) => {
@@ -46,6 +47,16 @@ const CVGeneratorPage = () => {
     });
   };
 
+  // Scroll back to the form and highlight it
+  const handleEdit = () => {
+    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Brief highlight flash
+    formRef.current?.classList.add('ring-2', 'ring-primary', 'ring-offset-2');
+    setTimeout(() => {
+      formRef.current?.classList.remove('ring-2', 'ring-primary', 'ring-offset-2');
+    }, 1800);
+  };
+
   return (
     <>
       <Helmet>
@@ -61,15 +72,19 @@ const CVGeneratorPage = () => {
 
         <main className="flex-1 bg-muted/30">
           <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
+
+            {/* Template selector */}
             <div className="mb-6">
-              <TemplateSelector
-                selected={selectedTemplate}
-                onChange={handleTemplateChange}
-              />
+              <TemplateSelector selected={selectedTemplate} onChange={handleTemplateChange} />
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              <div className="bg-card rounded-2xl shadow-sm border p-6 lg:p-8">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+
+              {/* ── Form panel ── */}
+              <div
+                ref={formRef}
+                className="bg-card rounded-2xl shadow-sm border p-6 lg:p-8 transition-all duration-300 scroll-mt-6"
+              >
                 <CVForm
                   onCVGenerated={handleCVGenerated}
                   onPhotoChange={setPhoto}
@@ -79,7 +94,11 @@ const CVGeneratorPage = () => {
                 />
               </div>
 
-              <div className="bg-card rounded-2xl shadow-sm border p-6 lg:p-8">
+              {/* ── Preview panel ── */}
+              <div
+                id="cv-preview-section"
+                className="bg-card rounded-2xl shadow-sm border p-6 lg:p-8 scroll-mt-6 lg:sticky lg:top-6"
+              >
                 {isGenerating ? (
                   <LoadingSpinner message={t('generatingCV')} />
                 ) : (
@@ -90,9 +109,11 @@ const CVGeneratorPage = () => {
                     photo={photo}
                     isPaid={isPaid}
                     onPay={handlePay}
+                    onEdit={cvContent ? handleEdit : null}
                   />
                 )}
               </div>
+
             </div>
           </div>
         </main>
