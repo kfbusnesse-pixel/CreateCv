@@ -1,11 +1,11 @@
 
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
 import { Helmet } from 'react-helmet';
 import { motion } from 'framer-motion';
-import { Check, Sparkles, Lock } from 'lucide-react';
+import { Check, Sparkles, Lock, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext.jsx';
 import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
 import Header from '@/components/Header.jsx';
 import Footer from '@/components/Footer.jsx';
 
@@ -59,6 +59,24 @@ const TEMPLATES = [
 
 const PricingPage = () => {
   const { t } = useLanguage();
+  const [loadingKey, setLoadingKey] = useState(null);
+
+  const handleCheckout = async (templateKey) => {
+    setLoadingKey(templateKey);
+    try {
+      const res = await fetch('/api/stripe/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ templateKey }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Checkout failed');
+      window.location.href = data.url;
+    } catch (err) {
+      toast.error(err.message || 'Could not start checkout. Please try again.');
+      setLoadingKey(null);
+    }
+  };
 
   return (
     <>
@@ -128,14 +146,18 @@ const PricingPage = () => {
                       ))}
                     </ul>
 
-                    <Link to="/generator">
-                      <Button
-                        className={`w-full bg-gradient-to-br ${tpl.color} text-white hover:opacity-90 border-0`}
-                        size="sm"
-                      >
-                        {t('choosePlan')}
-                      </Button>
-                    </Link>
+                    <Button
+                      onClick={() => handleCheckout(tpl.key)}
+                      disabled={loadingKey !== null}
+                      className={`w-full bg-gradient-to-br ${tpl.color} text-white hover:opacity-90 border-0`}
+                      size="sm"
+                    >
+                      {loadingKey === tpl.key ? (
+                        <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Loading…</>
+                      ) : (
+                        t('choosePlan')
+                      )}
+                    </Button>
                   </motion.div>
                 ))}
               </div>

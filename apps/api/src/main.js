@@ -17,6 +17,9 @@ import { errorMiddleware } from './middleware/error.js';
 import { globalRateLimit } from './middleware/global-rate-limit.js';
 import logger from './utils/logger.js';
 import { BodyLimit } from './constants/common.js';
+import { WebhookHandlers } from './webhookHandlers.js';
+import { getStripeSync } from './stripeClient.js';
+import { runMigrations } from 'stripe-replit-sync';
 
 const app = express();
 const isProd = process.env.NODE_ENV === 'production';
@@ -52,6 +55,25 @@ app.use(cors({
 }));
 app.use(morgan('combined'));
 app.use(globalRateLimit);
+
+// Stripe webhook — MUST be registered before express.json() to receive raw Buffer
+app.post(
+  '/api/stripe/webhook',
+  express.raw({ type: 'application/json' }),
+  async (req, res) => {
+    const signature = req.headers['stripe-signature'];
+    if (!signature) return res.status(400).json({ error: 'Missing stripe-signature' });
+    try {
+      const sig = Array.isArray(signature) ? signature[0] : signature;
+      await WebhookHandlers.processWebhook(req.body, sig);
+      res.status(200).json({ received: true });
+    } catch (error) {
+      logger.error('Webhook error:', error.message);
+      res.status(400).json({ error: 'Webhook processing error' });
+    }
+  }
+);
+
 app.use(express.json({ limit: BodyLimit }));
 app.use(express.urlencoded({ extended: true, limit: BodyLimit }));
 
@@ -80,6 +102,35 @@ app.use((req, res) => {
 });
 
 const port = process.env.PORT || 3001;
+
+async function initStripe() {
+  const databaseUrl = process.env.DATABASE_URL;
+  if (!databaseUrl) {
+    logger.warn('DATABASE_URL not set — skipping Stripe initialization');
+    return;
+  }
+  try {
+    logger.info('Initializing Stripe schema...');
+    await runMigrations({ databaseUrl, schema: 'stripe' });
+    logger.info('Stripe schema ready');
+
+    const stripeSync = await getStripeSync();
+    const webhookBaseUrl = process.env.REPLIT_DOMAINS
+      ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}`
+      : `http://localhost:${port}`;
+
+    await stripeSync.findOrCreateManagedWebhook(`${webhookBaseUrl}/api/stripe/webhook`);
+    logger.info('Stripe webhook configured');
+
+    stripeSync.syncBackfill()
+      .then(() => logger.info('Stripe data synced'))
+      .catch(err => logger.error('Stripe sync error:', err));
+  } catch (err) {
+    logger.error('Stripe init failed (continuing without payments):', err.message);
+  }
+}
+
+await initStripe();
 
 app.listen(port, () => {
         logger.info(`🚀 CurriculAI server running on http://localhost:${port}`);
