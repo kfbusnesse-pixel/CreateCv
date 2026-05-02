@@ -6,11 +6,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import apiServerClient from '@/lib/apiServerClient.js';
 
-const CVForm = ({ onCVGenerated, isGenerating, setIsGenerating }) => {
+const CVForm = ({ onCVGenerated, isGenerating, setIsGenerating, template = 'classic' }) => {
   const { language, t } = useLanguage();
   const [formData, setFormData] = useState({
     name: '',
@@ -49,7 +49,7 @@ const CVForm = ({ onCVGenerated, isGenerating, setIsGenerating }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setApiKeyError(false);
-    
+
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
@@ -58,14 +58,15 @@ const CVForm = ({ onCVGenerated, isGenerating, setIsGenerating }) => {
     }
 
     setIsGenerating(true);
-    
+
     try {
       const response = await apiServerClient.fetch('/generate-cv', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...formData,
-          language: language,
+          language,
+          template,
         }),
       });
 
@@ -74,16 +75,16 @@ const CVForm = ({ onCVGenerated, isGenerating, setIsGenerating }) => {
         try {
           const errorData = await response.json();
           errorMessage = errorData.error || errorMessage;
-        } catch (parseError) {
-          if (response.status === 502) {
-            errorMessage = 'OPENAI_API_KEY might be missing causing server to fail.';
+        } catch {
+          if (response.status === 502 || response.status === 503) {
+            errorMessage = 'API service unavailable. Please try again shortly.';
           }
         }
         throw new Error(errorMessage);
       }
 
       const data = await response.json();
-      
+
       if (data.success && data.cv) {
         onCVGenerated(data.cv);
         toast.success(t('cvGenerated'));
@@ -92,12 +93,13 @@ const CVForm = ({ onCVGenerated, isGenerating, setIsGenerating }) => {
       }
     } catch (error) {
       console.error('CV generation error:', error);
-      
       const errMsg = error.message || '';
       if (
-        errMsg.includes('OpenAI API key') || 
-        errMsg.includes('OPENAI_API_KEY') ||
-        errMsg.includes('502')
+        errMsg.includes('API key') ||
+        errMsg.includes('OPENAI') ||
+        errMsg.includes('502') ||
+        errMsg.includes('503') ||
+        errMsg.includes('unavailable')
       ) {
         setApiKeyError(true);
       } else {
@@ -109,28 +111,23 @@ const CVForm = ({ onCVGenerated, isGenerating, setIsGenerating }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-5">
       <div>
-        <h2 className="text-2xl font-semibold mb-6">{t('formTitle')}</h2>
+        <h2 className="text-xl font-semibold mb-1">{t('formTitle')}</h2>
+        <p className="text-sm text-muted-foreground">* {t('fillRequired')}</p>
       </div>
 
       {apiKeyError && (
-        <Alert variant="destructive" className="mb-6 border-destructive/50 bg-destructive/10 text-destructive">
-          <AlertCircle className="h-5 w-5" />
-          <AlertTitle className="text-lg font-semibold ml-2">Configuration Required</AlertTitle>
-          <AlertDescription className="ml-2 mt-3 text-sm leading-relaxed text-foreground">
-            OpenAI API key is not configured. To use the CV Generator, please:
-            <ol className="list-decimal ml-5 mt-2 space-y-1 font-medium">
-              <li>Go to Settings &rarr; Environment Variables</li>
-              <li>Add <strong className="font-bold text-destructive">OPENAI_API_KEY</strong> with your OpenAI API key value</li>
-              <li>Reload the application</li>
-            </ol>
-            <p className="mt-3 font-medium">After adding the key, the CV Generator will work without any code changes needed.</p>
+        <Alert variant="destructive" className="border-destructive/50 bg-destructive/5">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle className="font-semibold">Service temporarily unavailable</AlertTitle>
+          <AlertDescription className="mt-1 text-sm">
+            The AI service is not responding. Please try again in a few moments.
           </AlertDescription>
         </Alert>
       )}
 
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label htmlFor="name">{t('fullName')} *</Label>
         <Input
           id="name"
@@ -140,12 +137,12 @@ const CVForm = ({ onCVGenerated, isGenerating, setIsGenerating }) => {
           onChange={handleChange}
           placeholder={t('fullNamePlaceholder')}
           disabled={isGenerating}
-          className="transition-all duration-200"
+          className={errors.name ? 'border-destructive' : ''}
         />
-        {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
+        {errors.name && <p className="text-xs text-destructive">{errors.name}</p>}
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label htmlFor="jobTitle">{t('jobTitle')} *</Label>
         <Input
           id="jobTitle"
@@ -155,12 +152,12 @@ const CVForm = ({ onCVGenerated, isGenerating, setIsGenerating }) => {
           onChange={handleChange}
           placeholder={t('jobTitlePlaceholder')}
           disabled={isGenerating}
-          className="transition-all duration-200"
+          className={errors.jobTitle ? 'border-destructive' : ''}
         />
-        {errors.jobTitle && <p className="text-sm text-destructive">{errors.jobTitle}</p>}
+        {errors.jobTitle && <p className="text-xs text-destructive">{errors.jobTitle}</p>}
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label htmlFor="experience">{t('experience')}</Label>
         <Textarea
           id="experience"
@@ -170,11 +167,11 @@ const CVForm = ({ onCVGenerated, isGenerating, setIsGenerating }) => {
           placeholder={t('experiencePlaceholder')}
           disabled={isGenerating}
           rows={4}
-          className="transition-all duration-200 resize-none"
+          className="resize-none"
         />
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label htmlFor="skills">{t('skills')}</Label>
         <Input
           id="skills"
@@ -184,11 +181,10 @@ const CVForm = ({ onCVGenerated, isGenerating, setIsGenerating }) => {
           onChange={handleChange}
           placeholder={t('skillsPlaceholder')}
           disabled={isGenerating}
-          className="transition-all duration-200"
         />
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label htmlFor="education">{t('education')}</Label>
         <Textarea
           id="education"
@@ -198,11 +194,11 @@ const CVForm = ({ onCVGenerated, isGenerating, setIsGenerating }) => {
           placeholder={t('educationPlaceholder')}
           disabled={isGenerating}
           rows={3}
-          className="transition-all duration-200 resize-none"
+          className="resize-none"
         />
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label htmlFor="languages">{t('languages')}</Label>
         <Input
           id="languages"
@@ -212,16 +208,29 @@ const CVForm = ({ onCVGenerated, isGenerating, setIsGenerating }) => {
           onChange={handleChange}
           placeholder={t('languagesPlaceholder')}
           disabled={isGenerating}
-          className="transition-all duration-200"
         />
       </div>
 
       <Button
         type="submit"
         disabled={isGenerating}
-        className="w-full transition-all duration-200 active:scale-[0.98]"
+        className="w-full gap-2 active:scale-[0.98] transition-all"
+        size="lg"
       >
-        {isGenerating ? t('generating') : t('generateButton')}
+        {isGenerating ? (
+          <>
+            <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+            </svg>
+            {t('generating')}
+          </>
+        ) : (
+          <>
+            <Sparkles className="h-4 w-4" />
+            {t('generateButton')}
+          </>
+        )}
       </Button>
     </form>
   );

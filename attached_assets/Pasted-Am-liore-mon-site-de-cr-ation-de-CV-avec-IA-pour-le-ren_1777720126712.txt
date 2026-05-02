@@ -1,0 +1,87 @@
+Améliore mon site de création de CV avec IA pour le rendre professionnel, fiable et prêt à vendre.
+
+Objectif :
+Transformer l’application actuelle en une vraie plateforme SaaS de génération de CV, avec une expérience utilisateur professionnelle, conforme et monétisable.
+
+Fonctionnalités à ajouter ou améliorer :
+
+1. Design professionnel
+- Interface moderne, claire et responsive mobile/desktop
+- Page d’accueil convaincante avec titre, avantages, exemples de CV
+- Boutons d’appel à l’action : “Créer mon CV”, “Essayer gratuitement”
+- Design propre, rassurant et adapté à un service professionnel
+
+2. Création de CV
+- Formulaire structuré : informations personnelles, expérience, formation, compétences, langues
+- Choix de modèles de CV professionnels
+- Génération de CV par IA
+- Possibilité de modifier le CV après génération
+- Export en PDF professionnel
+- Aperçu du CV avant téléchargement
+
+3. Comptes utilisateurs
+- Inscription / connexion par email
+- Connexion Google si possible
+- Tableau de bord utilisateur
+- Historique des CV créés
+- Possibilité de sauvegarder, modifier et télécharger ses CV
+
+4. Système gratuit + payant
+- Offre gratuite limitée : par exemple 1 CV gratuit
+- Offre Premium : CV illimités, modèles premium, export PDF sans limite
+- Page de tarifs claire
+- Intégration Stripe pour paiement sécurisé
+- Gestion des abonnements ou paiement unique
+
+5. Cookies et conformité
+- Bannière de cookies professionnelle
+- Boutons : Accepter, Refuser, Personnaliser
+- Politique de confidentialité
+- Conditions générales d’utilisation
+- Page mentions légales
+- Consentement cookies avant Google Analytics ou tracking
+- Respect RGPD pour les utilisateurs européens
+
+6. Paiement
+- Intégrer Stripe Checkout
+- Page succès après paiement
+- Page échec paiement
+- Bloquer les fonctions Premium si l’utilisateur n’a pas payé
+- Afficher le statut Premium dans le tableau de bord
+
+7. Sécurité
+- Protection des routes privées
+- Validation des formulaires
+- Protection des données utilisateurs
+- Gestion correcte des erreurs
+- Ne jamais exposer les clés API côté frontend
+- Stocker les clés sensibles dans les variables d’environnement
+
+8. Administration
+- Créer une page admin indépendante
+- Voir les utilisateurs inscrits
+- Voir les paiements
+- Voir les CV générés
+- Voir les statistiques : visiteurs, comptes créés, utilisateurs gratuits, utilisateurs Premium
+
+9. Emails automatiques
+- Email de bienvenue
+- Email après paiement réussi
+- Email avec lien de téléchargement du CV si possible
+
+10. Multilingue
+- Préparer le site en plusieurs langues : français, anglais, espagnol et arabe
+- Support RTL pour l’arabe
+
+11. Qualité finale
+- Corriger les bugs existants
+- Optimiser la vitesse du site
+- Nettoyer le code
+- Ajouter des messages d’erreur clairs
+- Ajouter des messages de succès
+- Rendre l’application prête pour la production
+
+Important :
+Ne supprime pas les fonctionnalités existantes.
+Améliore progressivement le projet actuel.
+Explique-moi après chaque étape ce qui a été ajouté et ce qu’il reste à faire.

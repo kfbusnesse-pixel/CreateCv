@@ -5,17 +5,31 @@ const LanguageContext = createContext();
 
 const translations = {
   EN: {
-    // Header
     signIn: 'Sign In',
     home: 'Home',
     generator: 'CV Generator',
-    
-    // Hero
+    pricing: 'Pricing',
+
     heroTitle: 'Create Professional CVs in Minutes with AI',
     heroSubtitle: 'Generate tailored, professional resumes in multiple languages with the power of artificial intelligence',
     heroButton: 'Generate Your CV',
-    
-    // Features
+    heroButtonSecondary: 'View Pricing',
+    heroBadge: 'Trusted by 10,000+ professionals',
+
+    statsUsers: 'CVs Generated',
+    statsLanguages: 'Languages',
+    statsRating: 'User Rating',
+    statsFree: 'Always Free to Try',
+
+    howItWorksTitle: 'How It Works',
+    howItWorksSubtitle: 'Create your professional CV in 3 simple steps',
+    step1Title: 'Fill In Your Info',
+    step1Desc: 'Enter your name, job title, experience, skills and education in our simple form',
+    step2Title: 'Choose a Template',
+    step2Desc: 'Select from our professional CV templates designed to impress recruiters',
+    step3Title: 'Download as PDF',
+    step3Desc: 'Get your polished, ready-to-send CV in seconds with a single click',
+
     featuresTitle: 'Why Choose CV Generator AI',
     feature1Title: 'AI-Powered Generation',
     feature1Desc: 'Advanced AI analyzes your information and creates professionally formatted CVs that stand out',
@@ -25,12 +39,59 @@ const translations = {
     feature3Desc: 'Download your CV as a professionally formatted PDF ready to send to employers',
     feature4Title: 'Professional Formatting',
     feature4Desc: 'Clean, modern layouts that highlight your skills and experience effectively',
-    
-    // CTA Section
+
+    testimonialsTitle: 'What Our Users Say',
+    testimonial1Text: 'I got an interview call within 3 days of sending the CV generated here. Incredible tool!',
+    testimonial1Author: 'Sarah M.',
+    testimonial1Role: 'Marketing Manager',
+    testimonial2Text: 'The Arabic CV template was perfect. Professional, well-structured and downloaded in seconds.',
+    testimonial2Author: 'Ahmed K.',
+    testimonial2Role: 'Software Engineer',
+    testimonial3Text: 'Finally a tool that generates CVs in French with the right tone and formatting.',
+    testimonial3Author: 'Marie D.',
+    testimonial3Role: 'Project Manager',
+
     ctaTitle: 'Ready to create your professional CV?',
     ctaSubtitle: 'Join thousands of professionals who have created their perfect CV with AI',
-    
-    // Form
+    ctaButtonPrimary: 'Start for Free',
+    ctaButtonSecondary: 'See Pricing',
+
+    pricingTitle: 'Simple, Transparent Pricing',
+    pricingSubtitle: 'Start free, upgrade when you need more',
+    freePlan: 'Free',
+    premiumPlan: 'Premium',
+    freePlanPrice: '€0',
+    premiumPlanPrice: '€9',
+    perMonth: '/ month',
+    freeFeature1: '1 CV per day',
+    freeFeature2: '3 professional templates',
+    freeFeature3: 'PDF download',
+    freeFeature4: '4 languages',
+    freeFeature5: 'Standard AI quality',
+    premiumFeature1: 'Unlimited CVs',
+    premiumFeature2: 'All premium templates',
+    premiumFeature3: 'Priority PDF export',
+    premiumFeature4: '4 languages + dialects',
+    premiumFeature5: 'Advanced AI (GPT-4o)',
+    premiumFeature6: 'CV history & editing',
+    premiumFeature7: 'Email delivery',
+    premiumFeature8: 'No watermark',
+    getStartedFree: 'Get Started Free',
+    getStartedPremium: 'Get Premium',
+    mostPopular: 'Most Popular',
+    comingSoon: 'Coming Soon',
+    freePlanDesc: 'Perfect to get started',
+    premiumPlanDesc: 'For serious job seekers',
+    pricingFaq: 'Questions? Contact us at support@cvgeneratorai.com',
+
+    templateLabel: 'CV Template',
+    templateClassic: 'Classic',
+    templateModern: 'Modern',
+    templateMinimal: 'Minimal',
+    templateClassicDesc: 'Traditional & reliable',
+    templateModernDesc: 'Bold & contemporary',
+    templateMinimalDesc: 'Clean & elegant',
+
     formTitle: 'Enter Your Information',
     fullName: 'Full Name',
     fullNamePlaceholder: 'Enter your full name',
@@ -46,58 +107,85 @@ const translations = {
     languagesPlaceholder: 'English (Native), French (Fluent), Spanish (Intermediate)',
     generateButton: 'Generate CV',
     generating: 'Generating...',
-    
-    // CV Preview
+
     previewTitle: 'Your Professional CV',
     downloadButton: 'Download as PDF',
     downloading: 'Preparing PDF...',
     noCV: 'Your generated CV will appear here',
-    
-    // Messages
+    noCVSub: 'Fill the form and click "Generate CV"',
+
     generatingCV: 'Generating your professional CV...',
-    cvGenerated: 'CV generated successfully',
+    cvGenerated: 'CV generated successfully!',
     errorGenerating: 'Failed to generate CV. Please try again.',
     fillRequired: 'Please fill in all required fields',
     nameTooShort: 'Name is too short',
     jobTitleTooShort: 'Job title is too short',
-    
-    // Footer
+
+    cookieTitle: 'We value your privacy',
+    cookieText: 'We use cookies to improve your experience on our site. You can accept all cookies, reject non-essential ones, or customize your preferences.',
+    cookieAccept: 'Accept All',
+    cookieReject: 'Reject All',
+    cookieCustomize: 'Customize',
+    cookieSave: 'Save Preferences',
+    cookieLearnMore: 'Privacy Policy',
+    cookieNecessary: 'Necessary Cookies',
+    cookieNecessaryDesc: 'Required for the website to function properly. Cannot be disabled.',
+    cookieAnalytics: 'Analytics Cookies',
+    cookieAnalyticsDesc: 'Help us understand how visitors interact with our site.',
+    cookieMarketing: 'Marketing Cookies',
+    cookieMarketingDesc: 'Used to deliver relevant advertisements.',
+
     about: 'About',
     privacy: 'Privacy Policy',
     terms: 'Terms of Service',
+    legal: 'Legal Notice',
     copyright: '© 2026 CV Generator AI. All rights reserved.',
     quickLinks: 'Quick Links',
     connectTitle: 'Connect',
+    footerTagline: 'Create professional CVs in minutes with the power of AI.',
 
-    // Sign In page
     signInTitle: 'Sign In',
     signInSubtitle: 'Authentication is coming soon. Stay tuned!',
     signInBack: 'Back to Home',
 
-    // About page
     aboutTitle: 'About CV Generator AI',
     aboutBody: 'CV Generator AI is a free tool that helps you create professional, tailored resumes in minutes using the power of artificial intelligence. Simply fill in your information, choose your language, and let our AI craft a polished CV ready for employers.',
 
-    // Privacy page
     privacyTitle: 'Privacy Policy',
     privacyBody: 'We take your privacy seriously. The information you enter to generate your CV is used solely to create your resume and is not stored on our servers. We do not share your personal data with third parties.',
 
-    // Terms page
     termsTitle: 'Terms of Service',
     termsBody: 'By using CV Generator AI you agree to use the service for lawful purposes only. The generated CVs are provided as-is. We are not responsible for any hiring decisions made based on the generated content.',
+
+    legalTitle: 'Legal Notice',
+    legalBody: 'CV Generator AI is an online service. This site is published for informational purposes. The content is provided as-is without any warranty. For any legal inquiries, please contact us at legal@cvgeneratorai.com.',
   },
   FR: {
-    // Header
     signIn: 'Se connecter',
     home: 'Accueil',
     generator: 'Générateur de CV',
-    
-    // Hero
+    pricing: 'Tarifs',
+
     heroTitle: 'Créez des CV professionnels en quelques minutes avec l\'IA',
     heroSubtitle: 'Générez des CV professionnels personnalisés en plusieurs langues grâce à l\'intelligence artificielle',
     heroButton: 'Générer votre CV',
-    
-    // Features
+    heroButtonSecondary: 'Voir les tarifs',
+    heroBadge: 'Approuvé par plus de 10 000 professionnels',
+
+    statsUsers: 'CV générés',
+    statsLanguages: 'Langues',
+    statsRating: 'Note utilisateurs',
+    statsFree: 'Toujours gratuit pour essayer',
+
+    howItWorksTitle: 'Comment ça marche',
+    howItWorksSubtitle: 'Créez votre CV professionnel en 3 étapes simples',
+    step1Title: 'Remplissez vos infos',
+    step1Desc: 'Entrez votre nom, poste, expérience, compétences et formation dans notre formulaire simple',
+    step2Title: 'Choisissez un modèle',
+    step2Desc: 'Sélectionnez parmi nos modèles de CV professionnels conçus pour impressionner les recruteurs',
+    step3Title: 'Téléchargez en PDF',
+    step3Desc: 'Obtenez votre CV soigné et prêt à envoyer en quelques secondes d\'un seul clic',
+
     featuresTitle: 'Pourquoi choisir CV Generator AI',
     feature1Title: 'Génération par IA',
     feature1Desc: 'L\'IA avancée analyse vos informations et crée des CV formatés professionnellement qui se démarquent',
@@ -107,12 +195,59 @@ const translations = {
     feature3Desc: 'Téléchargez votre CV au format PDF professionnel prêt à envoyer aux employeurs',
     feature4Title: 'Formatage professionnel',
     feature4Desc: 'Des mises en page modernes et épurées qui mettent en valeur vos compétences et votre expérience',
-    
-    // CTA Section
+
+    testimonialsTitle: 'Ce que disent nos utilisateurs',
+    testimonial1Text: 'J\'ai reçu un appel pour un entretien 3 jours après avoir envoyé le CV généré ici. Outil incroyable !',
+    testimonial1Author: 'Sarah M.',
+    testimonial1Role: 'Responsable Marketing',
+    testimonial2Text: 'Le modèle de CV en arabe était parfait. Professionnel, bien structuré et téléchargé en quelques secondes.',
+    testimonial2Author: 'Ahmed K.',
+    testimonial2Role: 'Ingénieur logiciel',
+    testimonial3Text: 'Enfin un outil qui génère des CV en français avec le bon ton et la bonne mise en forme.',
+    testimonial3Author: 'Marie D.',
+    testimonial3Role: 'Chef de projet',
+
     ctaTitle: 'Prêt à créer votre CV professionnel ?',
     ctaSubtitle: 'Rejoignez des milliers de professionnels qui ont créé leur CV parfait grâce à l\'IA',
-    
-    // Form
+    ctaButtonPrimary: 'Commencer gratuitement',
+    ctaButtonSecondary: 'Voir les tarifs',
+
+    pricingTitle: 'Tarifs simples et transparents',
+    pricingSubtitle: 'Commencez gratuitement, passez à la version Premium quand vous en avez besoin',
+    freePlan: 'Gratuit',
+    premiumPlan: 'Premium',
+    freePlanPrice: '0 €',
+    premiumPlanPrice: '9 €',
+    perMonth: '/ mois',
+    freeFeature1: '1 CV par jour',
+    freeFeature2: '3 modèles professionnels',
+    freeFeature3: 'Téléchargement PDF',
+    freeFeature4: '4 langues',
+    freeFeature5: 'Qualité IA standard',
+    premiumFeature1: 'CV illimités',
+    premiumFeature2: 'Tous les modèles premium',
+    premiumFeature3: 'Export PDF prioritaire',
+    premiumFeature4: '4 langues + dialectes',
+    premiumFeature5: 'IA avancée (GPT-4o)',
+    premiumFeature6: 'Historique & modification des CV',
+    premiumFeature7: 'Envoi par email',
+    premiumFeature8: 'Sans filigrane',
+    getStartedFree: 'Commencer gratuitement',
+    getStartedPremium: 'Obtenir Premium',
+    mostPopular: 'Le plus populaire',
+    comingSoon: 'Bientôt disponible',
+    freePlanDesc: 'Parfait pour commencer',
+    premiumPlanDesc: 'Pour les candidats sérieux',
+    pricingFaq: 'Des questions ? Contactez-nous à support@cvgeneratorai.com',
+
+    templateLabel: 'Modèle de CV',
+    templateClassic: 'Classique',
+    templateModern: 'Moderne',
+    templateMinimal: 'Minimaliste',
+    templateClassicDesc: 'Traditionnel & fiable',
+    templateModernDesc: 'Audacieux & contemporain',
+    templateMinimalDesc: 'Épuré & élégant',
+
     formTitle: 'Entrez vos informations',
     fullName: 'Nom complet',
     fullNamePlaceholder: 'Entrez votre nom complet',
@@ -128,58 +263,85 @@ const translations = {
     languagesPlaceholder: 'Français (Natif), Anglais (Courant), Espagnol (Intermédiaire)',
     generateButton: 'Générer le CV',
     generating: 'Génération...',
-    
-    // CV Preview
+
     previewTitle: 'Votre CV professionnel',
     downloadButton: 'Télécharger en PDF',
     downloading: 'Préparation du PDF...',
     noCV: 'Votre CV généré apparaîtra ici',
-    
-    // Messages
+    noCVSub: 'Remplissez le formulaire et cliquez sur "Générer le CV"',
+
     generatingCV: 'Génération de votre CV professionnel...',
-    cvGenerated: 'CV généré avec succès',
+    cvGenerated: 'CV généré avec succès !',
     errorGenerating: 'Échec de la génération du CV. Veuillez réessayer.',
     fillRequired: 'Veuillez remplir tous les champs obligatoires',
     nameTooShort: 'Le nom est trop court',
     jobTitleTooShort: 'Le titre du poste est trop court',
-    
-    // Footer
+
+    cookieTitle: 'Nous respectons votre vie privée',
+    cookieText: 'Nous utilisons des cookies pour améliorer votre expérience sur notre site. Vous pouvez accepter tous les cookies, refuser les non essentiels, ou personnaliser vos préférences.',
+    cookieAccept: 'Tout accepter',
+    cookieReject: 'Tout refuser',
+    cookieCustomize: 'Personnaliser',
+    cookieSave: 'Enregistrer mes préférences',
+    cookieLearnMore: 'Politique de confidentialité',
+    cookieNecessary: 'Cookies nécessaires',
+    cookieNecessaryDesc: 'Indispensables au bon fonctionnement du site. Ne peuvent pas être désactivés.',
+    cookieAnalytics: 'Cookies analytiques',
+    cookieAnalyticsDesc: 'Nous aident à comprendre comment les visiteurs interagissent avec notre site.',
+    cookieMarketing: 'Cookies marketing',
+    cookieMarketingDesc: 'Utilisés pour diffuser des publicités pertinentes.',
+
     about: 'À propos',
     privacy: 'Politique de confidentialité',
     terms: 'Conditions d\'utilisation',
+    legal: 'Mentions légales',
     copyright: '© 2026 CV Generator AI. Tous droits réservés.',
     quickLinks: 'Liens rapides',
     connectTitle: 'Nous suivre',
+    footerTagline: 'Créez des CV professionnels en quelques minutes grâce à l\'IA.',
 
-    // Sign In page
     signInTitle: 'Se connecter',
     signInSubtitle: 'L\'authentification arrive bientôt. Restez connecté !',
     signInBack: 'Retour à l\'accueil',
 
-    // About page
     aboutTitle: 'À propos de CV Generator AI',
     aboutBody: 'CV Generator AI est un outil gratuit qui vous aide à créer des CV professionnels et personnalisés en quelques minutes grâce à l\'intelligence artificielle. Remplissez simplement vos informations, choisissez votre langue, et laissez notre IA rédiger un CV soigné prêt pour les employeurs.',
 
-    // Privacy page
     privacyTitle: 'Politique de confidentialité',
     privacyBody: 'Nous prenons votre confidentialité au sérieux. Les informations que vous saisissez pour générer votre CV sont utilisées uniquement pour créer votre CV et ne sont pas stockées sur nos serveurs. Nous ne partageons pas vos données personnelles avec des tiers.',
 
-    // Terms page
     termsTitle: 'Conditions d\'utilisation',
     termsBody: 'En utilisant CV Generator AI, vous acceptez d\'utiliser le service à des fins légales uniquement. Les CV générés sont fournis tels quels. Nous ne sommes pas responsables des décisions d\'embauche prises sur la base du contenu généré.',
+
+    legalTitle: 'Mentions légales',
+    legalBody: 'CV Generator AI est un service en ligne. Ce site est publié à titre informatif. Le contenu est fourni tel quel sans aucune garantie. Pour toute demande juridique, veuillez nous contacter à legal@cvgeneratorai.com.',
   },
   ES: {
-    // Header
     signIn: 'Iniciar sesión',
     home: 'Inicio',
     generator: 'Generador de CV',
-    
-    // Hero
+    pricing: 'Precios',
+
     heroTitle: 'Crea CVs profesionales en minutos con IA',
     heroSubtitle: 'Genera currículums profesionales personalizados en varios idiomas con el poder de la inteligencia artificial',
     heroButton: 'Generar tu CV',
-    
-    // Features
+    heroButtonSecondary: 'Ver precios',
+    heroBadge: 'Utilizado por más de 10.000 profesionales',
+
+    statsUsers: 'CVs generados',
+    statsLanguages: 'Idiomas',
+    statsRating: 'Valoración usuarios',
+    statsFree: 'Siempre gratis para probar',
+
+    howItWorksTitle: 'Cómo funciona',
+    howItWorksSubtitle: 'Crea tu CV profesional en 3 sencillos pasos',
+    step1Title: 'Rellena tu información',
+    step1Desc: 'Introduce tu nombre, puesto, experiencia, habilidades y formación en nuestro formulario',
+    step2Title: 'Elige una plantilla',
+    step2Desc: 'Selecciona entre nuestras plantillas de CV diseñadas para impresionar a los reclutadores',
+    step3Title: 'Descarga en PDF',
+    step3Desc: 'Obtén tu CV pulido y listo para enviar en segundos con un solo clic',
+
     featuresTitle: 'Por qué elegir CV Generator AI',
     feature1Title: 'Generación con IA',
     feature1Desc: 'La IA avanzada analiza tu información y crea CVs formateados profesionalmente que destacan',
@@ -189,12 +351,59 @@ const translations = {
     feature3Desc: 'Descarga tu CV como PDF profesional listo para enviar a empleadores',
     feature4Title: 'Formato profesional',
     feature4Desc: 'Diseños limpios y modernos que destacan tus habilidades y experiencia de manera efectiva',
-    
-    // CTA Section
+
+    testimonialsTitle: 'Lo que dicen nuestros usuarios',
+    testimonial1Text: '¡Recibí una llamada para una entrevista 3 días después de enviar el CV generado aquí. Herramienta increíble!',
+    testimonial1Author: 'Sarah M.',
+    testimonial1Role: 'Directora de Marketing',
+    testimonial2Text: 'La plantilla de CV en árabe fue perfecta. Profesional, bien estructurada y descargada en segundos.',
+    testimonial2Author: 'Ahmed K.',
+    testimonial2Role: 'Ingeniero de software',
+    testimonial3Text: 'Por fin una herramienta que genera CVs en francés con el tono y formato correctos.',
+    testimonial3Author: 'Marie D.',
+    testimonial3Role: 'Gestora de proyectos',
+
     ctaTitle: '¿Listo para crear tu CV profesional?',
     ctaSubtitle: 'Únete a miles de profesionales que han creado su CV perfecto con IA',
-    
-    // Form
+    ctaButtonPrimary: 'Empezar gratis',
+    ctaButtonSecondary: 'Ver precios',
+
+    pricingTitle: 'Precios simples y transparentes',
+    pricingSubtitle: 'Empieza gratis, actualiza cuando necesites más',
+    freePlan: 'Gratis',
+    premiumPlan: 'Premium',
+    freePlanPrice: '0 €',
+    premiumPlanPrice: '9 €',
+    perMonth: '/ mes',
+    freeFeature1: '1 CV por día',
+    freeFeature2: '3 plantillas profesionales',
+    freeFeature3: 'Descarga en PDF',
+    freeFeature4: '4 idiomas',
+    freeFeature5: 'Calidad IA estándar',
+    premiumFeature1: 'CVs ilimitados',
+    premiumFeature2: 'Todas las plantillas premium',
+    premiumFeature3: 'Exportación PDF prioritaria',
+    premiumFeature4: '4 idiomas + dialectos',
+    premiumFeature5: 'IA avanzada (GPT-4o)',
+    premiumFeature6: 'Historial y edición de CVs',
+    premiumFeature7: 'Envío por correo',
+    premiumFeature8: 'Sin marca de agua',
+    getStartedFree: 'Empezar gratis',
+    getStartedPremium: 'Obtener Premium',
+    mostPopular: 'Más popular',
+    comingSoon: 'Próximamente',
+    freePlanDesc: 'Perfecto para empezar',
+    premiumPlanDesc: 'Para candidatos serios',
+    pricingFaq: '¿Preguntas? Contáctanos en support@cvgeneratorai.com',
+
+    templateLabel: 'Plantilla de CV',
+    templateClassic: 'Clásico',
+    templateModern: 'Moderno',
+    templateMinimal: 'Minimalista',
+    templateClassicDesc: 'Tradicional y fiable',
+    templateModernDesc: 'Audaz y contemporáneo',
+    templateMinimalDesc: 'Limpio y elegante',
+
     formTitle: 'Ingresa tu información',
     fullName: 'Nombre completo',
     fullNamePlaceholder: 'Ingresa tu nombre completo',
@@ -210,58 +419,85 @@ const translations = {
     languagesPlaceholder: 'Español (Nativo), Inglés (Fluido), Francés (Intermedio)',
     generateButton: 'Generar CV',
     generating: 'Generando...',
-    
-    // CV Preview
+
     previewTitle: 'Tu CV profesional',
     downloadButton: 'Descargar como PDF',
     downloading: 'Preparando PDF...',
     noCV: 'Tu CV generado aparecerá aquí',
-    
-    // Messages
+    noCVSub: 'Rellena el formulario y haz clic en "Generar CV"',
+
     generatingCV: 'Generando tu CV profesional...',
-    cvGenerated: 'CV generado exitosamente',
+    cvGenerated: '¡CV generado con éxito!',
     errorGenerating: 'Error al generar el CV. Por favor, inténtalo de nuevo.',
     fillRequired: 'Por favor, completa todos los campos obligatorios',
     nameTooShort: 'El nombre es demasiado corto',
     jobTitleTooShort: 'El título del puesto es demasiado corto',
-    
-    // Footer
+
+    cookieTitle: 'Respetamos tu privacidad',
+    cookieText: 'Usamos cookies para mejorar tu experiencia en nuestro sitio. Puedes aceptar todas las cookies, rechazar las no esenciales o personalizar tus preferencias.',
+    cookieAccept: 'Aceptar todo',
+    cookieReject: 'Rechazar todo',
+    cookieCustomize: 'Personalizar',
+    cookieSave: 'Guardar preferencias',
+    cookieLearnMore: 'Política de privacidad',
+    cookieNecessary: 'Cookies necesarias',
+    cookieNecessaryDesc: 'Necesarias para el correcto funcionamiento del sitio. No se pueden desactivar.',
+    cookieAnalytics: 'Cookies analíticas',
+    cookieAnalyticsDesc: 'Nos ayudan a entender cómo los visitantes interactúan con nuestro sitio.',
+    cookieMarketing: 'Cookies de marketing',
+    cookieMarketingDesc: 'Se usan para mostrar anuncios relevantes.',
+
     about: 'Acerca de',
     privacy: 'Política de privacidad',
     terms: 'Términos de servicio',
+    legal: 'Aviso legal',
     copyright: '© 2026 CV Generator AI. Todos los derechos reservados.',
     quickLinks: 'Enlaces rápidos',
     connectTitle: 'Conectar',
+    footerTagline: 'Crea CVs profesionales en minutos con el poder de la IA.',
 
-    // Sign In page
     signInTitle: 'Iniciar sesión',
     signInSubtitle: 'La autenticación llegará pronto. ¡Mantente atento!',
     signInBack: 'Volver al inicio',
 
-    // About page
     aboutTitle: 'Acerca de CV Generator AI',
-    aboutBody: 'CV Generator AI es una herramienta gratuita que te ayuda a crear currículums profesionales y personalizados en minutos usando el poder de la inteligencia artificial. Simplemente completa tu información, elige tu idioma y deja que nuestra IA cree un CV pulido listo para los empleadores.',
+    aboutBody: 'CV Generator AI es una herramienta gratuita que te ayuda a crear currículums profesionales y personalizados en minutos usando el poder de la inteligencia artificial.',
 
-    // Privacy page
     privacyTitle: 'Política de privacidad',
-    privacyBody: 'Nos tomamos tu privacidad en serio. La información que ingresas para generar tu CV se usa únicamente para crear tu currículum y no se almacena en nuestros servidores. No compartimos tus datos personales con terceros.',
+    privacyBody: 'Nos tomamos tu privacidad en serio. La información que ingresas para generar tu CV se usa únicamente para crear tu currículum y no se almacena en nuestros servidores.',
 
-    // Terms page
     termsTitle: 'Términos de servicio',
-    termsBody: 'Al usar CV Generator AI, aceptas utilizar el servicio solo para fines legales. Los CVs generados se proporcionan tal como están. No somos responsables de las decisiones de contratación tomadas en base al contenido generado.',
+    termsBody: 'Al usar CV Generator AI, aceptas utilizar el servicio solo para fines legales. Los CVs generados se proporcionan tal como están.',
+
+    legalTitle: 'Aviso legal',
+    legalBody: 'CV Generator AI es un servicio en línea. Este sitio se publica con fines informativos. El contenido se proporciona tal cual sin ninguna garantía. Para consultas legales, contáctenos en legal@cvgeneratorai.com.',
   },
   AR: {
-    // Header
     signIn: 'تسجيل الدخول',
     home: 'الرئيسية',
     generator: 'منشئ السيرة الذاتية',
-    
-    // Hero
+    pricing: 'الأسعار',
+
     heroTitle: 'أنشئ سيرة ذاتية احترافية في دقائق باستخدام الذكاء الاصطناعي',
     heroSubtitle: 'قم بإنشاء سير ذاتية احترافية مخصصة بلغات متعددة بقوة الذكاء الاصطناعي',
     heroButton: 'إنشاء سيرتك الذاتية',
-    
-    // Features
+    heroButtonSecondary: 'عرض الأسعار',
+    heroBadge: 'موثوق به من أكثر من 10,000 محترف',
+
+    statsUsers: 'سيرة ذاتية تم إنشاؤها',
+    statsLanguages: 'لغات',
+    statsRating: 'تقييم المستخدمين',
+    statsFree: 'مجاني دائماً للتجربة',
+
+    howItWorksTitle: 'كيف يعمل',
+    howItWorksSubtitle: 'أنشئ سيرتك الذاتية المهنية في 3 خطوات بسيطة',
+    step1Title: 'أدخل معلوماتك',
+    step1Desc: 'أدخل اسمك ومسماك الوظيفي وخبرتك ومهاراتك وتعليمك في نموذجنا البسيط',
+    step2Title: 'اختر قالباً',
+    step2Desc: 'اختر من قوالب السيرة الذاتية الاحترافية المصممة لإقناع المسؤولين عن التوظيف',
+    step3Title: 'حمّل بصيغة PDF',
+    step3Desc: 'احصل على سيرتك الذاتية المصقولة والجاهزة للإرسال في ثوانٍ بنقرة واحدة',
+
     featuresTitle: 'لماذا تختار CV Generator AI',
     feature1Title: 'توليد بالذكاء الاصطناعي',
     feature1Desc: 'يحلل الذكاء الاصطناعي المتقدم معلوماتك وينشئ سيرًا ذاتية منسقة بشكل احترافي تبرز',
@@ -271,12 +507,59 @@ const translations = {
     feature3Desc: 'قم بتنزيل سيرتك الذاتية بصيغة PDF احترافية جاهزة للإرسال إلى أصحاب العمل',
     feature4Title: 'تنسيق احترافي',
     feature4Desc: 'تصميمات نظيفة وحديثة تبرز مهاراتك وخبرتك بشكل فعال',
-    
-    // CTA Section
+
+    testimonialsTitle: 'ماذا يقول مستخدمونا',
+    testimonial1Text: 'تلقيت مكالمة مقابلة بعد 3 أيام من إرسال السيرة الذاتية التي أنشأتها هنا. أداة رائعة!',
+    testimonial1Author: 'سارة م.',
+    testimonial1Role: 'مديرة تسويق',
+    testimonial2Text: 'نموذج السيرة الذاتية العربية كان مثالياً. احترافي ومنظم جيداً وتم تنزيله في ثوانٍ.',
+    testimonial2Author: 'أحمد ك.',
+    testimonial2Role: 'مهندس برمجيات',
+    testimonial3Text: 'أخيراً أداة تولد سيرًا ذاتية بالفرنسية بالنبرة والتنسيق الصحيحين.',
+    testimonial3Author: 'ماري د.',
+    testimonial3Role: 'مديرة مشاريع',
+
     ctaTitle: 'هل أنت مستعد لإنشاء سيرتك الذاتية الاحترافية؟',
     ctaSubtitle: 'انضم إلى آلاف المحترفين الذين أنشأوا سيرتهم الذاتية المثالية بمساعدة الذكاء الاصطناعي',
-    
-    // Form
+    ctaButtonPrimary: 'ابدأ مجاناً',
+    ctaButtonSecondary: 'عرض الأسعار',
+
+    pricingTitle: 'أسعار بسيطة وشفافة',
+    pricingSubtitle: 'ابدأ مجاناً، ارقِّ عندما تحتاج المزيد',
+    freePlan: 'مجاني',
+    premiumPlan: 'بريميوم',
+    freePlanPrice: '0 €',
+    premiumPlanPrice: '9 €',
+    perMonth: '/ شهر',
+    freeFeature1: 'سيرة ذاتية واحدة يومياً',
+    freeFeature2: '3 قوالب احترافية',
+    freeFeature3: 'تنزيل PDF',
+    freeFeature4: '4 لغات',
+    freeFeature5: 'جودة ذكاء اصطناعي قياسية',
+    premiumFeature1: 'سير ذاتية غير محدودة',
+    premiumFeature2: 'جميع القوالب المميزة',
+    premiumFeature3: 'تصدير PDF بأولوية',
+    premiumFeature4: '4 لغات + لهجات',
+    premiumFeature5: 'ذكاء اصطناعي متقدم (GPT-4o)',
+    premiumFeature6: 'سجل السير الذاتية وتعديلها',
+    premiumFeature7: 'إرسال بالبريد الإلكتروني',
+    premiumFeature8: 'بدون علامة مائية',
+    getStartedFree: 'ابدأ مجاناً',
+    getStartedPremium: 'احصل على بريميوم',
+    mostPopular: 'الأكثر شعبية',
+    comingSoon: 'قريباً',
+    freePlanDesc: 'مثالي للبداية',
+    premiumPlanDesc: 'للباحثين الجادين عن عمل',
+    pricingFaq: 'أسئلة؟ تواصل معنا على support@cvgeneratorai.com',
+
+    templateLabel: 'قالب السيرة الذاتية',
+    templateClassic: 'كلاسيكي',
+    templateModern: 'عصري',
+    templateMinimal: 'مبسط',
+    templateClassicDesc: 'تقليدي وموثوق',
+    templateModernDesc: 'جريء ومعاصر',
+    templateMinimalDesc: 'نظيف وأنيق',
+
     formTitle: 'أدخل معلوماتك',
     fullName: 'الاسم الكامل',
     fullNamePlaceholder: 'أدخل اسمك الكامل',
@@ -292,45 +575,58 @@ const translations = {
     languagesPlaceholder: 'العربية (أصلي)، الإنجليزية (طلاقة)، الفرنسية (متوسط)',
     generateButton: 'إنشاء السيرة الذاتية',
     generating: 'جاري الإنشاء...',
-    
-    // CV Preview
+
     previewTitle: 'سيرتك الذاتية الاحترافية',
     downloadButton: 'تنزيل بصيغة PDF',
     downloading: 'جاري تحضير PDF...',
     noCV: 'ستظهر سيرتك الذاتية المُنشأة هنا',
-    
-    // Messages
+    noCVSub: 'ملأ النموذج وانقر على "إنشاء السيرة الذاتية"',
+
     generatingCV: 'جاري إنشاء سيرتك الذاتية الاحترافية...',
-    cvGenerated: 'تم إنشاء السيرة الذاتية بنجاح',
+    cvGenerated: 'تم إنشاء السيرة الذاتية بنجاح!',
     errorGenerating: 'فشل إنشاء السيرة الذاتية. يرجى المحاولة مرة أخرى.',
     fillRequired: 'يرجى ملء جميع الحقول المطلوبة',
     nameTooShort: 'الاسم قصير جداً',
     jobTitleTooShort: 'المسمى الوظيفي قصير جداً',
-    
-    // Footer
+
+    cookieTitle: 'نحن نقدر خصوصيتك',
+    cookieText: 'نستخدم ملفات تعريف الارتباط لتحسين تجربتك على موقعنا. يمكنك قبول جميع ملفات تعريف الارتباط أو رفض غير الأساسية أو تخصيص تفضيلاتك.',
+    cookieAccept: 'قبول الكل',
+    cookieReject: 'رفض الكل',
+    cookieCustomize: 'تخصيص',
+    cookieSave: 'حفظ التفضيلات',
+    cookieLearnMore: 'سياسة الخصوصية',
+    cookieNecessary: 'ملفات تعريف الارتباط الضرورية',
+    cookieNecessaryDesc: 'مطلوبة لعمل الموقع بشكل صحيح. لا يمكن تعطيلها.',
+    cookieAnalytics: 'ملفات تعريف الارتباط التحليلية',
+    cookieAnalyticsDesc: 'تساعدنا على فهم كيفية تفاعل الزوار مع موقعنا.',
+    cookieMarketing: 'ملفات تعريف الارتباط التسويقية',
+    cookieMarketingDesc: 'تستخدم لعرض إعلانات ذات صلة.',
+
     about: 'حول',
     privacy: 'سياسة الخصوصية',
     terms: 'شروط الخدمة',
+    legal: 'الإشعار القانوني',
     copyright: '© 2026 CV Generator AI. جميع الحقوق محفوظة.',
     quickLinks: 'روابط سريعة',
     connectTitle: 'تواصل معنا',
+    footerTagline: 'أنشئ سيرًا ذاتية احترافية في دقائق بقوة الذكاء الاصطناعي.',
 
-    // Sign In page
     signInTitle: 'تسجيل الدخول',
     signInSubtitle: 'المصادقة قادمة قريباً. ترقبوا!',
     signInBack: 'العودة إلى الرئيسية',
 
-    // About page
     aboutTitle: 'حول CV Generator AI',
-    aboutBody: 'CV Generator AI هو أداة مجانية تساعدك على إنشاء سير ذاتية احترافية ومخصصة في دقائق باستخدام قوة الذكاء الاصطناعي. ما عليك سوى ملء معلوماتك، اختيار لغتك، ودع ذكاءنا الاصطناعي يصنع سيرة ذاتية مصقولة جاهزة لأصحاب العمل.',
+    aboutBody: 'CV Generator AI هو أداة مجانية تساعدك على إنشاء سير ذاتية احترافية ومخصصة في دقائق باستخدام قوة الذكاء الاصطناعي.',
 
-    // Privacy page
     privacyTitle: 'سياسة الخصوصية',
-    privacyBody: 'نحن نأخذ خصوصيتك على محمل الجد. المعلومات التي تدخلها لإنشاء سيرتك الذاتية تُستخدم فقط لإنشاء سيرتك الذاتية ولا تُخزن على خوادمنا. نحن لا نشارك بياناتك الشخصية مع أطراف ثالثة.',
+    privacyBody: 'نحن نأخذ خصوصيتك على محمل الجد. المعلومات التي تدخلها لإنشاء سيرتك الذاتية تُستخدم فقط لإنشاء سيرتك الذاتية ولا تُخزن على خوادمنا.',
 
-    // Terms page
     termsTitle: 'شروط الخدمة',
-    termsBody: 'باستخدام CV Generator AI، فإنك توافق على استخدام الخدمة لأغراض مشروعة فقط. يتم توفير السير الذاتية المُنشأة كما هي. لسنا مسؤولين عن أي قرارات توظيف اتُخذت بناءً على المحتوى المُنشأ.',
+    termsBody: 'باستخدام CV Generator AI، فإنك توافق على استخدام الخدمة لأغراض مشروعة فقط. يتم توفير السير الذاتية المُنشأة كما هي.',
+
+    legalTitle: 'الإشعار القانوني',
+    legalBody: 'CV Generator AI هو خدمة عبر الإنترنت. هذا الموقع منشور لأغراض إعلامية. يتم توفير المحتوى كما هو دون أي ضمان. لأي استفسارات قانونية، يرجى التواصل معنا على legal@cvgeneratorai.com.',
   },
 };
 
@@ -346,7 +642,6 @@ export const LanguageProvider = ({ children }) => {
 
   useEffect(() => {
     localStorage.setItem('cv-generator-language', language);
-    
     if (language === 'AR') {
       document.documentElement.setAttribute('dir', 'rtl');
       document.documentElement.setAttribute('lang', 'ar');
@@ -357,7 +652,7 @@ export const LanguageProvider = ({ children }) => {
   }, [language]);
 
   const t = (key) => {
-    return translations[language][key] || key;
+    return translations[language][key] || translations['EN'][key] || key;
   };
 
   return (

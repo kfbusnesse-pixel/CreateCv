@@ -8,7 +8,53 @@ import { Download, FileText } from 'lucide-react';
 import { toast } from 'sonner';
 import html2pdf from 'html2pdf.js';
 
-const CVPreview = ({ cvContent, isGenerating }) => {
+const templateStyles = {
+  classic: `
+    .cv-doc { font-family: Georgia, "Times New Roman", serif; color: #1a202c; }
+    .cv-doc h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 0.2rem; color: #1a202c; }
+    .cv-doc h2 { font-size: 1.05rem; font-weight: 400; color: #4a5568; margin-bottom: 1rem; }
+    .cv-doc h3 { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+      color: #2b6cb0; border-bottom: 1.5px solid #bee3f8; padding-bottom: 0.2rem;
+      margin-top: 1.25rem; margin-bottom: 0.5rem; }
+    .cv-doc p { font-size: 0.88rem; line-height: 1.65; color: #2d3748; margin-bottom: 0.35rem; }
+    .cv-doc ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 0.5rem; }
+    .cv-doc li { font-size: 0.88rem; line-height: 1.65; color: #2d3748; margin-bottom: 0.2rem; }
+    .cv-doc strong { font-weight: 600; color: #1a202c; }
+  `,
+  modern: `
+    .cv-doc { font-family: "Inter", "Segoe UI", system-ui, sans-serif; color: #1e293b; }
+    .cv-doc h1 { font-size: 1.6rem; font-weight: 800; margin-bottom: 0.2rem; color: #0f172a;
+      letter-spacing: -0.02em; }
+    .cv-doc h2 { font-size: 1rem; font-weight: 500; color: #64748b; margin-bottom: 1.25rem; }
+    .cv-doc h3 { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em;
+      color: #ffffff; background: #1e293b; display: inline-block;
+      padding: 0.2rem 0.7rem; border-radius: 4px;
+      margin-top: 1.25rem; margin-bottom: 0.6rem; }
+    .cv-doc p { font-size: 0.875rem; line-height: 1.7; color: #334155; margin-bottom: 0.4rem; }
+    .cv-doc ul { list-style: none; padding-left: 0; margin-bottom: 0.5rem; }
+    .cv-doc li { font-size: 0.875rem; line-height: 1.7; color: #334155; margin-bottom: 0.25rem;
+      padding-left: 1rem; position: relative; }
+    .cv-doc li::before { content: "▸"; position: absolute; left: 0; color: #3b82f6; font-size: 0.75rem; top: 0.2rem; }
+    .cv-doc strong { font-weight: 600; color: #0f172a; }
+  `,
+  minimal: `
+    .cv-doc { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #111827; }
+    .cv-doc h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 0.15rem; color: #111827;
+      letter-spacing: -0.03em; }
+    .cv-doc h2 { font-size: 0.95rem; font-weight: 400; color: #6b7280; margin-bottom: 1rem; }
+    .cv-doc h3 { font-size: 0.82rem; font-weight: 600; color: #374151;
+      margin-top: 1.25rem; margin-bottom: 0.4rem;
+      border-bottom: 1px solid #e5e7eb; padding-bottom: 0.2rem; }
+    .cv-doc p { font-size: 0.875rem; line-height: 1.65; color: #4b5563; margin-bottom: 0.35rem; }
+    .cv-doc ul { list-style-type: none; padding-left: 0; margin-bottom: 0.5rem; }
+    .cv-doc li { font-size: 0.875rem; line-height: 1.65; color: #4b5563;
+      margin-bottom: 0.2rem; padding-left: 0.75rem;
+      border-left: 2px solid #d1d5db; }
+    .cv-doc strong { font-weight: 600; color: #111827; }
+  `,
+};
+
+const CVPreview = ({ cvContent, isGenerating, template = 'classic' }) => {
   const { t } = useLanguage();
   const [isDownloading, setIsDownloading] = useState(false);
 
@@ -17,9 +63,7 @@ const CVPreview = ({ cvContent, isGenerating }) => {
       toast.error('No CV to download');
       return;
     }
-
     setIsDownloading(true);
-    
     try {
       const element = document.getElementById('cv-content');
       const opt = {
@@ -29,7 +73,6 @@ const CVPreview = ({ cvContent, isGenerating }) => {
         html2canvas: { scale: 2, useCORS: true },
         jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
       };
-
       await html2pdf().set(opt).from(element).save();
       toast.success(t('cvGenerated'));
     } catch (error) {
@@ -49,8 +92,8 @@ const CVPreview = ({ cvContent, isGenerating }) => {
         </div>
         <Separator />
         <div className="space-y-4">
-          <Skeleton className="h-12 w-3/4" />
-          <Skeleton className="h-6 w-1/2" />
+          <Skeleton className="h-10 w-3/4" />
+          <Skeleton className="h-5 w-1/2" />
           <Skeleton className="h-32 w-full" />
           <Skeleton className="h-24 w-full" />
           <Skeleton className="h-24 w-full" />
@@ -61,23 +104,27 @@ const CVPreview = ({ cvContent, isGenerating }) => {
 
   if (!cvContent) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-center">
-        <FileText className="h-16 w-16 text-muted-foreground/50 mb-4" />
-        <p className="text-lg text-muted-foreground">{t('noCV')}</p>
+      <div className="flex flex-col items-center justify-center py-20 text-center gap-3">
+        <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center">
+          <FileText className="h-8 w-8 text-muted-foreground/50" />
+        </div>
+        <p className="text-base font-medium text-muted-foreground">{t('noCV')}</p>
+        <p className="text-sm text-muted-foreground/70">{t('noCVSub')}</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-semibold">{t('previewTitle')}</h2>
+        <h2 className="text-xl font-semibold">{t('previewTitle')}</h2>
         <Button
           onClick={handleDownload}
           disabled={isDownloading}
-          className="transition-all duration-200 active:scale-[0.98]"
+          size="sm"
+          className="gap-2 transition-all duration-200 active:scale-[0.98]"
         >
-          <Download className="h-4 w-4 mr-2" />
+          <Download className="h-4 w-4" />
           {isDownloading ? t('downloading') : t('downloadButton')}
         </Button>
       </div>
@@ -86,58 +133,11 @@ const CVPreview = ({ cvContent, isGenerating }) => {
 
       <div
         id="cv-content"
-        className="bg-white text-gray-900 p-8 rounded-lg shadow-sm border min-h-[800px] cv-document"
-        style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+        className="bg-white text-gray-900 p-8 rounded-lg shadow-sm border min-h-[700px] cv-doc"
       >
-        <style>{`
-          .cv-document h1 {
-            font-size: 1.75rem;
-            font-weight: 700;
-            margin-bottom: 0.25rem;
-            color: #1a202c;
-          }
-          .cv-document h2 {
-            font-size: 1.1rem;
-            font-weight: 500;
-            color: #4a5568;
-            margin-bottom: 1rem;
-          }
-          .cv-document h3 {
-            font-size: 1rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: #2b6cb0;
-            border-bottom: 1.5px solid #bee3f8;
-            padding-bottom: 0.25rem;
-            margin-top: 1.25rem;
-            margin-bottom: 0.5rem;
-          }
-          .cv-document p {
-            font-size: 0.9rem;
-            line-height: 1.6;
-            color: #2d3748;
-            margin-bottom: 0.4rem;
-            max-width: none;
-          }
-          .cv-document ul {
-            list-style-type: disc;
-            padding-left: 1.25rem;
-            margin-bottom: 0.5rem;
-          }
-          .cv-document li {
-            font-size: 0.9rem;
-            line-height: 1.6;
-            color: #2d3748;
-            margin-bottom: 0.2rem;
-          }
-          .cv-document strong {
-            font-weight: 600;
-            color: #1a202c;
-          }
-        `}</style>
+        <style>{templateStyles[template] || templateStyles.classic}</style>
         <div
-          className="cv-document"
+          className="cv-doc"
           dangerouslySetInnerHTML={{ __html: cvContent }}
         />
       </div>

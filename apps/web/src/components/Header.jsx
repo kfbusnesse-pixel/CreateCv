@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
 
 const Header = () => {
   const { language, setLanguage, t } = useLanguage();
@@ -28,6 +29,7 @@ const Header = () => {
   const navLinks = [
     { to: '/', label: t('home') },
     { to: '/generator', label: t('generator') },
+    { to: '/pricing', label: t('pricing') },
   ];
 
   return (
@@ -35,7 +37,9 @@ const Header = () => {
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           <Link to="/" className="flex items-center gap-2 transition-all duration-200 hover:opacity-80">
-            <FileText className="h-6 w-6 text-primary" />
+            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+              <FileText className="h-4 w-4 text-primary-foreground" />
+            </div>
             <span className="text-xl font-bold">CV Generator AI</span>
           </Link>
 
@@ -45,7 +49,7 @@ const Header = () => {
                 key={link.to}
                 to={link.to}
                 className={`text-sm font-medium transition-all duration-200 hover:text-primary ${
-                  isActive(link.to) ? 'text-primary' : 'text-foreground'
+                  isActive(link.to) ? 'text-primary' : 'text-muted-foreground'
                 }`}
               >
                 {link.label}
@@ -71,11 +75,10 @@ const Header = () => {
               </SelectContent>
             </Select>
 
-            <Link
-              to="/signin"
-              className="hidden md:block text-sm font-medium text-muted-foreground transition-all duration-200 hover:text-primary"
-            >
-              {t('signIn')}
+            <Link to="/signin" className="hidden md:block">
+              <Button variant="outline" size="sm">
+                {t('signIn')}
+              </Button>
             </Link>
 
             <button

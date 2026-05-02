@@ -10,70 +10,56 @@ const Footer = () => {
   return (
     <footer className="border-t bg-muted/50">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div>
-            <div className="flex items-center gap-2 mb-4">
-              <FileText className="h-5 w-5 text-primary" />
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+          <div className="md:col-span-2">
+            <div className="flex items-center gap-2 mb-3">
+              <div className="w-7 h-7 rounded-md bg-primary flex items-center justify-center">
+                <FileText className="h-3.5 w-3.5 text-primary-foreground" />
+              </div>
               <span className="font-bold text-lg">CV Generator AI</span>
             </div>
-            <p className="text-sm text-muted-foreground max-w-xs">
-              {t('heroSubtitle')}
+            <p className="text-sm text-muted-foreground max-w-xs leading-relaxed">
+              {t('footerTagline')}
             </p>
-          </div>
-
-          <div>
-            <span className="font-semibold mb-4 block">{t('quickLinks')}</span>
-            <div className="flex flex-col gap-2">
-              <Link to="/about" className="text-sm text-muted-foreground hover:text-primary transition-all duration-200">
-                {t('about')}
-              </Link>
-              <Link to="/privacy" className="text-sm text-muted-foreground hover:text-primary transition-all duration-200">
-                {t('privacy')}
-              </Link>
-              <Link to="/terms" className="text-sm text-muted-foreground hover:text-primary transition-all duration-200">
-                {t('terms')}
-              </Link>
+            <div className="flex gap-3 mt-4">
+              <a href="https://github.com" target="_blank" rel="noopener noreferrer"
+                className="w-8 h-8 rounded-lg border border-border flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary transition-all" aria-label="GitHub">
+                <Github className="h-4 w-4" />
+              </a>
+              <a href="https://twitter.com" target="_blank" rel="noopener noreferrer"
+                className="w-8 h-8 rounded-lg border border-border flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary transition-all" aria-label="Twitter">
+                <Twitter className="h-4 w-4" />
+              </a>
+              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer"
+                className="w-8 h-8 rounded-lg border border-border flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary transition-all" aria-label="LinkedIn">
+                <Linkedin className="h-4 w-4" />
+              </a>
             </div>
           </div>
 
           <div>
-            <span className="font-semibold mb-4 block">{t('connectTitle')}</span>
-            <div className="flex gap-4">
-              <a
-                href="https://github.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-primary transition-all duration-200"
-                aria-label="GitHub"
-              >
-                <Github className="h-5 w-5" />
-              </a>
-              <a
-                href="https://twitter.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-primary transition-all duration-200"
-                aria-label="Twitter"
-              >
-                <Twitter className="h-5 w-5" />
-              </a>
-              <a
-                href="https://linkedin.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-primary transition-all duration-200"
-                aria-label="LinkedIn"
-              >
-                <Linkedin className="h-5 w-5" />
-              </a>
+            <span className="font-semibold mb-4 block text-sm uppercase tracking-wide text-muted-foreground">{t('quickLinks')}</span>
+            <div className="flex flex-col gap-2">
+              <Link to="/" className="text-sm text-muted-foreground hover:text-primary transition-all duration-200">{t('home')}</Link>
+              <Link to="/generator" className="text-sm text-muted-foreground hover:text-primary transition-all duration-200">{t('generator')}</Link>
+              <Link to="/pricing" className="text-sm text-muted-foreground hover:text-primary transition-all duration-200">{t('pricing')}</Link>
+              <Link to="/about" className="text-sm text-muted-foreground hover:text-primary transition-all duration-200">{t('about')}</Link>
+            </div>
+          </div>
+
+          <div>
+            <span className="font-semibold mb-4 block text-sm uppercase tracking-wide text-muted-foreground">{t('legal')}</span>
+            <div className="flex flex-col gap-2">
+              <Link to="/privacy" className="text-sm text-muted-foreground hover:text-primary transition-all duration-200">{t('privacy')}</Link>
+              <Link to="/terms" className="text-sm text-muted-foreground hover:text-primary transition-all duration-200">{t('terms')}</Link>
+              <Link to="/legal" className="text-sm text-muted-foreground hover:text-primary transition-all duration-200">{t('legal')}</Link>
             </div>
           </div>
         </div>
 
-        <div className="mt-8 pt-8 border-t">
-          <p className="text-sm text-muted-foreground text-center">
-            {t('copyright')}
-          </p>
+        <div className="mt-10 pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p className="text-xs text-muted-foreground">{t('copyright')}</p>
+          <p className="text-xs text-muted-foreground">Made with ❤️ · Powered by GPT-4o</p>
         </div>
       </div>
     </footer>
