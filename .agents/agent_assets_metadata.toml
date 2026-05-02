@@ -1,5 +1,16 @@
 uploads = []
-generated = []
+
+[[generated]]
+id = "aCH6wwGDRRYORQAuQoYye"
+uri = "file://apps/mobile/assets/images/icon.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "AzI5qimnecgOypbhhJHPd"
+uri = "file://apps/mobile/assets/images/splash.png"
+type = "image"
+title = "generated_image"
 
 [[outputs]]
 id = "PFRma_-54RlXircKSSl9e"
