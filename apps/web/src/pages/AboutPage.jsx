@@ -12,7 +12,7 @@ const AboutPage = () => {
   return (
     <>
       <Helmet>
-        <title>{`${t('about')} - CV Generator AI`}</title>
+        <title>{`${t('about')} - CurriculAI`}</title>
       </Helmet>
 
       <div className="min-h-screen flex flex-col">

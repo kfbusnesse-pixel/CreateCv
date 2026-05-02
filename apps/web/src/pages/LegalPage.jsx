@@ -11,7 +11,7 @@ const LegalPage = () => {
   return (
     <>
       <Helmet>
-        <title>{`${t('legalTitle')} - CV Generator AI`}</title>
+        <title>{`${t('legalTitle')} - CurriculAI`}</title>
       </Helmet>
       <div className="min-h-screen flex flex-col">
         <Header />
@@ -22,7 +22,7 @@ const LegalPage = () => {
               <div className="prose prose-neutral max-w-none text-muted-foreground leading-relaxed space-y-4">
                 <p>{t('legalBody')}</p>
                 <h2 className="text-xl font-semibold text-foreground mt-8 mb-2">Éditeur du site</h2>
-                <p>CV Generator AI est un service en ligne édité à titre commercial.</p>
+                <p>CurriculAI est un service en ligne édité à titre commercial.</p>
                 <p><strong>Email :</strong> legal@cvgeneratorai.com</p>
                 <h2 className="text-xl font-semibold text-foreground mt-8 mb-2">Hébergement</h2>
                 <p>Ce site est hébergé par Replit, Inc. — 251 Little Falls Drive, Wilmington, Delaware 19808, États-Unis.</p>

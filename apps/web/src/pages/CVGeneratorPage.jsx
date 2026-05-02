@@ -60,7 +60,7 @@ const CVGeneratorPage = () => {
   return (
     <>
       <Helmet>
-        <title>{`${t('generator')} - CV Generator AI`}</title>
+        <title>{`${t('generator')} - CurriculAI`}</title>
         <meta
           name="description"
           content="Générez votre CV professionnel avec l'IA. Remplissez vos informations et obtenez un CV formaté en quelques secondes."

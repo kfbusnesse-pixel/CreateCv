@@ -50,7 +50,7 @@ const HomePage = () => {
   return (
     <>
       <Helmet>
-        <title>CV Generator AI — Créez votre CV professionnel en quelques minutes</title>
+        <title>CurriculAI — Créez votre CV professionnel en quelques minutes</title>
         <meta
           name="description"
           content="Générez des CV professionnels personnalisés en plusieurs langues grâce à l'intelligence artificielle. Support EN, FR, ES, AR."

@@ -12,7 +12,7 @@ const TermsPage = () => {
   return (
     <>
       <Helmet>
-        <title>{`${t('terms')} - CV Generator AI`}</title>
+        <title>{`${t('terms')} - CurriculAI`}</title>
       </Helmet>
 
       <div className="min-h-screen flex flex-col">
@@ -32,7 +32,7 @@ const TermsPage = () => {
               <div>
                 <h2 className="text-lg font-semibold mb-2">Acceptable Use</h2>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  You may use CV Generator AI to create CVs for yourself or on behalf of individuals who have given you consent. You may not use the service for any illegal, fraudulent, or harmful purpose.
+                  You may use CurriculAI to create CVs for yourself or on behalf of individuals who have given you consent. You may not use the service for any illegal, fraudulent, or harmful purpose.
                 </p>
               </div>
               <div>
@@ -44,7 +44,7 @@ const TermsPage = () => {
               <div>
                 <h2 className="text-lg font-semibold mb-2">Limitation of Liability</h2>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  CV Generator AI is provided "as is" without warranties of any kind. We are not liable for any damages arising from your use of the service.
+                  CurriculAI is provided "as is" without warranties of any kind. We are not liable for any damages arising from your use of the service.
                 </p>
               </div>
             </div>

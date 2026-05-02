@@ -12,7 +12,7 @@ const PrivacyPage = () => {
   return (
     <>
       <Helmet>
-        <title>{`${t('privacy')} - CV Generator AI`}</title>
+        <title>{`${t('privacy')} - CurriculAI`}</title>
       </Helmet>
 
       <div className="min-h-screen flex flex-col">

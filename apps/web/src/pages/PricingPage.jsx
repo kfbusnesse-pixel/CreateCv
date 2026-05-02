@@ -34,8 +34,8 @@ const PricingPage = () => {
   return (
     <>
       <Helmet>
-        <title>{`${t('pricing')} - CV Generator AI`}</title>
-        <meta name="description" content="Simple, transparent pricing for CV Generator AI. Start free, upgrade to Premium for unlimited CVs." />
+        <title>{`${t('pricing')} - CurriculAI`}</title>
+        <meta name="description" content="Simple, transparent pricing for CurriculAI. Start free, upgrade to Premium for unlimited CVs." />
       </Helmet>
 
       <div className="min-h-screen flex flex-col">

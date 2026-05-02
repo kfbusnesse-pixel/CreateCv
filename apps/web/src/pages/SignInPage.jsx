@@ -14,7 +14,7 @@ const SignInPage = () => {
   return (
     <>
       <Helmet>
-        <title>{`${t('signIn')} - CV Generator AI`}</title>
+        <title>{`${t('signIn')} - CurriculAI`}</title>
       </Helmet>
 
       <div className="min-h-screen flex flex-col">

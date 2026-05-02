@@ -1,8 +1,9 @@
 
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, Github, Twitter, Linkedin } from 'lucide-react';
+import { Github, Twitter, Linkedin } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext.jsx';
+import AnimatedLogo from '@/components/AnimatedLogo.jsx';
 
 const openCookiePanel = () => window.dispatchEvent(new CustomEvent('openCookieConsent'));
 
@@ -14,11 +15,8 @@ const Footer = () => {
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="md:col-span-2">
-            <div className="flex items-center gap-2 mb-3">
-              <div className="w-7 h-7 rounded-md bg-primary flex items-center justify-center">
-                <FileText className="h-3.5 w-3.5 text-primary-foreground" />
-              </div>
-              <span className="font-bold text-lg">CV Generator AI</span>
+            <div className="mb-3">
+              <AnimatedLogo size="sm" />
             </div>
             <p className="text-sm text-muted-foreground max-w-xs leading-relaxed">
               {t('footerTagline')}
