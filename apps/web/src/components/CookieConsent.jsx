@@ -26,6 +26,15 @@ const CookieConsent = () => {
     }
   }, []);
 
+  useEffect(() => {
+    const handler = () => {
+      setShowCustomize(true);
+      setVisible(true);
+    };
+    window.addEventListener('openCookieConsent', handler);
+    return () => window.removeEventListener('openCookieConsent', handler);
+  }, []);
+
   const save = (accepted) => {
     localStorage.setItem(COOKIE_KEY, JSON.stringify({ accepted, prefs, date: new Date().toISOString() }));
     setVisible(false);

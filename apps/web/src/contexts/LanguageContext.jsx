@@ -196,6 +196,7 @@ const translations = {
     cookieAnalyticsDesc: 'Help us understand how visitors interact with our site.',
     cookieMarketing: 'Marketing Cookies',
     cookieMarketingDesc: 'Used to deliver relevant advertisements.',
+    manageCookies: 'Manage cookies',
 
     about: 'About',
     privacy: 'Privacy Policy',
@@ -414,6 +415,7 @@ const translations = {
     cookieAnalyticsDesc: 'Nous aident à comprendre comment les visiteurs interagissent avec notre site.',
     cookieMarketing: 'Cookies marketing',
     cookieMarketingDesc: 'Utilisés pour diffuser des publicités pertinentes.',
+    manageCookies: 'Gérer les cookies',
 
     about: 'À propos',
     privacy: 'Politique de confidentialité',
@@ -632,6 +634,7 @@ const translations = {
     cookieAnalyticsDesc: 'Nos ayudan a entender cómo los visitantes interactúan con nuestro sitio.',
     cookieMarketing: 'Cookies de marketing',
     cookieMarketingDesc: 'Se usan para mostrar anuncios relevantes.',
+    manageCookies: 'Gestionar cookies',
 
     about: 'Acerca de',
     privacy: 'Política de privacidad',
@@ -850,6 +853,7 @@ const translations = {
     cookieAnalyticsDesc: 'تساعدنا على فهم كيفية تفاعل الزوار مع موقعنا.',
     cookieMarketing: 'ملفات تعريف الارتباط التسويقية',
     cookieMarketingDesc: 'تستخدم لعرض إعلانات ذات صلة.',
+    manageCookies: 'إدارة ملفات تعريف الارتباط',
 
     about: 'حول',
     privacy: 'سياسة الخصوصية',

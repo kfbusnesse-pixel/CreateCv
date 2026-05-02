@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom';
 import { FileText, Github, Twitter, Linkedin } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext.jsx';
 
+const openCookiePanel = () => window.dispatchEvent(new CustomEvent('openCookieConsent'));
+
 const Footer = () => {
   const { t } = useLanguage();
 
@@ -53,6 +55,12 @@ const Footer = () => {
               <Link to="/privacy" className="text-sm text-muted-foreground hover:text-primary transition-all duration-200">{t('privacy')}</Link>
               <Link to="/terms" className="text-sm text-muted-foreground hover:text-primary transition-all duration-200">{t('terms')}</Link>
               <Link to="/legal" className="text-sm text-muted-foreground hover:text-primary transition-all duration-200">{t('legal')}</Link>
+              <button
+                onClick={openCookiePanel}
+                className="text-sm text-muted-foreground hover:text-primary transition-all duration-200 text-left"
+              >
+                {t('manageCookies')}
+              </button>
             </div>
           </div>
         </div>
