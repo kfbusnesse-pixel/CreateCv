@@ -301,6 +301,13 @@ export default defineConfig({
                         'Cross-Origin-Embedder-Policy': 'credentialless',
                 },
                 allowedHosts: true,
+                proxy: {
+                        '/hcgi/api': {
+                                target: 'http://localhost:3001',
+                                changeOrigin: true,
+                                rewrite: (path) => path.replace(/^\/hcgi\/api/, ''),
+                        },
+                },
                 fs: {
                         strict: true,
                         allow: [

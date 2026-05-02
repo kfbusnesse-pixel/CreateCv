@@ -4,17 +4,23 @@ import logger from '../utils/logger.js';
 
 const cvRouter = express.Router();
 
-let openai = null;
+function getOpenAIClient() {
+  const apiKey = process.env.AI_INTEGRATIONS_OPENAI_API_KEY || process.env.OPENAI_API_KEY;
+  const baseURL = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL;
 
-if (process.env.OPENAI_API_KEY) {
-  openai = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
+  if (!apiKey) {
+    return null;
+  }
+
+  return new OpenAI({
+    apiKey,
+    ...(baseURL && { baseURL }),
   });
-} else {
-  logger.warn('OpenAI API key not configured. CV generation will not be available.');
 }
 
 cvRouter.post('/', async (req, res) => {
+  const openai = getOpenAIClient();
+
   if (!openai) {
     return res.status(503).json({
       success: false,
@@ -59,11 +65,11 @@ Language for CV: ${language}`;
   try {
     const completion = await openai.chat.completions.create({
       model: 'gpt-4o',
-      max_tokens: 2048,
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: userMessage },
       ],
+      max_completion_tokens: 2048,
     });
 
     const generatedCVText = completion.choices[0]?.message?.content || '';
