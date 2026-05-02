@@ -22,7 +22,7 @@ const Footer = () => {
           </div>
 
           <div>
-            <span className="font-semibold mb-4 block">Quick Links</span>
+            <span className="font-semibold mb-4 block">{t('quickLinks')}</span>
             <div className="flex flex-col gap-2">
               <Link to="/about" className="text-sm text-muted-foreground hover:text-primary transition-all duration-200">
                 {t('about')}
@@ -37,7 +37,7 @@ const Footer = () => {
           </div>
 
           <div>
-            <span className="font-semibold mb-4 block">Connect</span>
+            <span className="font-semibold mb-4 block">{t('connectTitle')}</span>
             <div className="flex gap-4">
               <a
                 href="https://github.com"

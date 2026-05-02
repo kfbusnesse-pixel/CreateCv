@@ -6,7 +6,6 @@ const cvRouter = express.Router();
 
 let openai = null;
 
-// Initialize OpenAI client only if API key is available
 if (process.env.OPENAI_API_KEY) {
   openai = new OpenAI({
     apiKey: process.env.OPENAI_API_KEY,
@@ -16,7 +15,6 @@ if (process.env.OPENAI_API_KEY) {
 }
 
 cvRouter.post('/', async (req, res) => {
-  // Check if OpenAI client is initialized
   if (!openai) {
     return res.status(503).json({
       success: false,
@@ -26,14 +24,25 @@ cvRouter.post('/', async (req, res) => {
 
   const { name, jobTitle, experience, skills, education, languages, language } = req.body;
 
-  // Validate required fields
   if (!name || !jobTitle || !language) {
     return res.status(400).json({
       error: 'Missing required fields: name, jobTitle, and language are required',
     });
   }
 
-  const systemPrompt = `You are an expert HR professional and CV writer. Generate a professional, well-structured CV based on the user's information. The CV should be clear, impactful, and optimized for recruiters. Use action verbs, quantifiable results, and professional language. Format the CV with clear sections: Professional Title, Professional Profile, Professional Experience, Skills, Education, Languages. Output the CV in the requested language (FR/EN/ES/AR). Make it concise, credible, and attractive.`;
+  const systemPrompt = `You are an expert HR professional and CV writer. Generate a professional, well-structured CV based on the user's information. The CV should be clear, impactful, and optimized for recruiters. Use action verbs, quantifiable results, and professional language.
+
+Format the CV as clean HTML using semantic tags only:
+- Use <h1> for the candidate's name
+- Use <h2> for the job title / professional title
+- Use <h3> for section headers (Professional Profile, Professional Experience, Skills, Education, Languages)
+- Use <p> for paragraphs
+- Use <ul> and <li> for bullet point lists
+- Use <strong> for emphasis
+- Do NOT include any CSS styles, class attributes, or script tags
+- Do NOT include <html>, <head>, or <body> tags - just the content
+
+Output the CV content in the requested language (FR/EN/ES/AR). Make it concise, credible, and attractive.`;
 
   const userMessage = `Please generate a professional CV with the following information:
 
@@ -47,30 +56,35 @@ Language for CV: ${language}`;
 
   logger.info('Generating CV for:', { name, jobTitle, language });
 
-  const message = await openai.messages.create({
-    model: 'claude-3-5-sonnet-20241022',
-    max_tokens: 2048,
-    system: systemPrompt,
-    messages: [
-      {
-        role: 'user',
-        content: userMessage,
-      },
-    ],
-  });
+  try {
+    const completion = await openai.chat.completions.create({
+      model: 'gpt-4o',
+      max_tokens: 2048,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userMessage },
+      ],
+    });
 
-  const generatedCVText = message.content[0].type === 'text' ? message.content[0].text : '';
+    const generatedCVText = completion.choices[0]?.message?.content || '';
 
-  if (!generatedCVText) {
-    throw new Error('Failed to generate CV: Empty response from OpenAI');
+    if (!generatedCVText) {
+      throw new Error('Failed to generate CV: Empty response from OpenAI');
+    }
+
+    logger.info('CV generated successfully for:', name);
+
+    res.json({
+      success: true,
+      cv: generatedCVText,
+    });
+  } catch (error) {
+    logger.error('CV generation error:', error);
+    res.status(500).json({
+      success: false,
+      error: error.message || 'Failed to generate CV',
+    });
   }
-
-  logger.info('CV generated successfully for:', name);
-
-  res.json({
-    success: true,
-    cv: generatedCVText,
-  });
 });
 
 export default cvRouter;

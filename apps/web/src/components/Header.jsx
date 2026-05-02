@@ -1,7 +1,7 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Globe, FileText } from 'lucide-react';
+import { Globe, FileText, Menu, X } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext.jsx';
 import {
   Select,
@@ -14,6 +14,7 @@ import {
 const Header = () => {
   const { language, setLanguage, t } = useLanguage();
   const location = useLocation();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const languages = [
     { code: 'EN', label: 'English', flag: '🇬🇧' },
@@ -23,6 +24,11 @@ const Header = () => {
   ];
 
   const isActive = (path) => location.pathname === path;
+
+  const navLinks = [
+    { to: '/', label: t('home') },
+    { to: '/generator', label: t('generator') },
+  ];
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -34,28 +40,23 @@ const Header = () => {
           </Link>
 
           <nav className="hidden md:flex items-center gap-6">
-            <Link
-              to="/"
-              className={`text-sm font-medium transition-all duration-200 hover:text-primary ${
-                isActive('/') ? 'text-primary' : 'text-foreground'
-              }`}
-            >
-              {t('home')}
-            </Link>
-            <Link
-              to="/generator"
-              className={`text-sm font-medium transition-all duration-200 hover:text-primary ${
-                isActive('/generator') ? 'text-primary' : 'text-foreground'
-              }`}
-            >
-              {t('generator')}
-            </Link>
+            {navLinks.map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                className={`text-sm font-medium transition-all duration-200 hover:text-primary ${
+                  isActive(link.to) ? 'text-primary' : 'text-foreground'
+                }`}
+              >
+                {link.label}
+              </Link>
+            ))}
           </nav>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <Select value={language} onValueChange={setLanguage}>
-              <SelectTrigger className="w-[140px] transition-all duration-200">
-                <Globe className="h-4 w-4 mr-2" />
+              <SelectTrigger className="w-[130px] transition-all duration-200">
+                <Globe className="h-4 w-4 mr-1 flex-shrink-0" />
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -72,13 +73,47 @@ const Header = () => {
 
             <Link
               to="/signin"
-              className="text-sm font-medium text-muted-foreground transition-all duration-200 hover:text-primary"
+              className="hidden md:block text-sm font-medium text-muted-foreground transition-all duration-200 hover:text-primary"
             >
               {t('signIn')}
             </Link>
+
+            <button
+              className="md:hidden p-2 rounded-md text-foreground hover:bg-muted transition-colors"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label="Toggle menu"
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
           </div>
         </div>
       </div>
+
+      {mobileMenuOpen && (
+        <div className="md:hidden border-t bg-background/95 backdrop-blur">
+          <nav className="container mx-auto max-w-7xl px-4 py-3 flex flex-col gap-1">
+            {navLinks.map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 hover:bg-muted hover:text-primary ${
+                  isActive(link.to) ? 'text-primary bg-muted' : 'text-foreground'
+                }`}
+              >
+                {link.label}
+              </Link>
+            ))}
+            <Link
+              to="/signin"
+              onClick={() => setMobileMenuOpen(false)}
+              className="px-3 py-2 rounded-md text-sm font-medium text-muted-foreground transition-all duration-200 hover:bg-muted hover:text-primary"
+            >
+              {t('signIn')}
+            </Link>
+          </nav>
+        </div>
+      )}
     </header>
   );
 };

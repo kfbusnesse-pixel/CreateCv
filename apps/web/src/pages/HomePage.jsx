@@ -143,10 +143,10 @@ const HomePage = () => {
                 className="text-center max-w-2xl mx-auto"
               >
                 <h2 className="text-3xl md:text-4xl font-semibold mb-6">
-                  Ready to create your professional CV?
+                  {t('ctaTitle')}
                 </h2>
                 <p className="text-lg text-muted-foreground mb-8">
-                  Join thousands of professionals who have created their perfect CV with AI
+                  {t('ctaSubtitle')}
                 </p>
                 <Link to="/generator">
                   <Button

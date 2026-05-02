@@ -107,10 +107,6 @@
   h1, h2, h3, h4, h5, h6 {
     text-wrap: balance;
   }
-  
-  p {
-    max-width: 65ch;
-  }
 }
 
 @layer utilities {
@@ -125,14 +121,7 @@
 
 [dir='rtl'] {
   direction: rtl;
-}
-
-[dir='rtl'] .flex {
-  flex-direction: row-reverse;
-}
-
-[dir='rtl'] .grid {
-  direction: rtl;
+  text-align: right;
 }
 
 [dir='rtl'] .text-left {

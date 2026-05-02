@@ -33,10 +33,16 @@ const CVForm = ({ onCVGenerated, isGenerating, setIsGenerating }) => {
 
   const validate = () => {
     const newErrors = {};
-    if (!formData.name.trim()) newErrors.name = t('fillRequired');
-    if (!formData.jobTitle.trim()) newErrors.jobTitle = t('fillRequired');
-    if (formData.name.trim().length < 2) newErrors.name = 'Name too short';
-    if (formData.jobTitle.trim().length < 2) newErrors.jobTitle = 'Job title too short';
+    if (!formData.name.trim()) {
+      newErrors.name = t('fillRequired');
+    } else if (formData.name.trim().length < 2) {
+      newErrors.name = t('nameTooShort');
+    }
+    if (!formData.jobTitle.trim()) {
+      newErrors.jobTitle = t('fillRequired');
+    } else if (formData.jobTitle.trim().length < 2) {
+      newErrors.jobTitle = t('jobTitleTooShort');
+    }
     return newErrors;
   };
 
@@ -87,7 +93,6 @@ const CVForm = ({ onCVGenerated, isGenerating, setIsGenerating }) => {
     } catch (error) {
       console.error('CV generation error:', error);
       
-      // Check if error is related to missing OpenAI API Key
       const errMsg = error.message || '';
       if (
         errMsg.includes('OpenAI API key') || 
@@ -116,7 +121,7 @@ const CVForm = ({ onCVGenerated, isGenerating, setIsGenerating }) => {
           <AlertDescription className="ml-2 mt-3 text-sm leading-relaxed text-foreground">
             OpenAI API key is not configured. To use the CV Generator, please:
             <ol className="list-decimal ml-5 mt-2 space-y-1 font-medium">
-              <li>Go to Horizons Settings &rarr; Environment Variables</li>
+              <li>Go to Settings &rarr; Environment Variables</li>
               <li>Add <strong className="font-bold text-destructive">OPENAI_API_KEY</strong> with your OpenAI API key value</li>
               <li>Reload the application</li>
             </ol>
