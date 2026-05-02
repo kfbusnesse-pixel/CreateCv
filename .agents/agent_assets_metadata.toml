@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "PFRma_-54RlXircKSSl9e"
+uri = "file://curricul-ai-hostinger.zip"
+type = "unspecified"
+title = "CurriculAI — Package Hostinger (.zip)"

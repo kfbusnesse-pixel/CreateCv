@@ -1,11 +1,12 @@
 {
-  "name": "monorepo",
-  "version": "0.0.0",
+  "name": "curricul-ai",
+  "version": "1.0.0",
+  "description": "CurriculAI — Professional AI-powered CV Generator",
   "private": true,
   "scripts": {
     "dev": "concurrently --kill-others --raw \"npm run dev --prefix apps/web\" \"npm run dev --prefix apps/api\"",
-    "build": "concurrently --raw \"npm run build --prefix apps/web\"",
-    "start": "concurrently --kill-others --raw \"npm run start --prefix apps/api\"",
+    "build": "npm run build --prefix apps/web",
+    "start": "node apps/api/src/main.js",
     "lint": "concurrently --raw \"npm run lint --prefix apps/web\" \"npm run lint --prefix apps/api\""
   },
   "devDependencies": {
@@ -13,5 +14,8 @@
   },
   "workspaces": [
     "apps/*"
-  ]
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
 }
