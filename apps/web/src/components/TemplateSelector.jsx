@@ -44,24 +44,19 @@ const templates = [
     id: 'premium',
     color: '#7c3aed',
     preview: (
-      <div className="w-full h-full bg-white text-[4px] leading-tight flex">
-        <div className="w-1/3 bg-violet-800 text-white p-1.5">
-          <div className="w-6 h-6 rounded-full bg-violet-600 mb-1 mx-auto border border-violet-400" />
-          <div className="font-bold text-[4.5px] text-center mb-1">Jean D.</div>
-          <div className="text-[3.5px] text-violet-200 font-semibold uppercase mb-0.5">Compétences</div>
-          <div className="text-[3.5px] text-violet-100">React</div>
-          <div className="text-[3.5px] text-violet-100">Node.js</div>
-          <div className="text-[3.5px] text-violet-100">Python</div>
+      <div className="w-full h-full bg-white p-2 text-[4px] leading-tight">
+        <div className="flex flex-col items-center mb-1">
+          <div className="w-5 h-5 rounded-full bg-gray-300 border-2 border-white ring ring-violet-600 mb-1" />
+          <div className="font-bold text-[6px] text-gray-900">Jean Dupont</div>
+          <div className="text-[4px] text-gray-500">Ingénieur Logiciel</div>
         </div>
-        <div className="flex-1 p-1.5">
-          <div className="text-[5px] font-bold text-violet-800 mb-0.5">Ingénieur</div>
-          <div className="text-[3.5px] text-gray-400 mb-1">Genève · Suisse</div>
-          <div className="text-[4px] font-bold text-gray-600 uppercase mb-0.5">Expérience</div>
-          <div className="text-[3.5px] text-gray-600">Senior Dev — Acme</div>
-          <div className="text-[3px] text-gray-400">Led team of 5 engineers</div>
-          <div className="text-[4px] font-bold text-gray-600 uppercase mt-1 mb-0.5">Formation</div>
-          <div className="text-[3.5px] text-gray-600">Master Informatique</div>
-        </div>
+        <div className="inline-block bg-violet-600 text-white text-[3.5px] font-bold uppercase px-1 py-0.5 rounded mb-0.5">Profil</div>
+        <div className="text-[3.5px] text-gray-600 mb-1">Ingénieur expérimenté en développement full-stack…</div>
+        <div className="inline-block bg-violet-600 text-white text-[3.5px] font-bold uppercase px-1 py-0.5 rounded mb-0.5">Expérience</div>
+        <div className="text-[3.5px] text-gray-700">▸ Senior Dev — Acme Corp</div>
+        <div className="text-[3.5px] text-gray-700">▸ Lead React · Node.js</div>
+        <div className="inline-block bg-violet-600 text-white text-[3.5px] font-bold uppercase px-1 py-0.5 rounded mt-1 mb-0.5">Compétences</div>
+        <div className="text-[3.5px] text-gray-700">▸ React · Node.js · Python</div>
       </div>
     ),
   },
