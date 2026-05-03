@@ -22,17 +22,21 @@ const templateStyles = {
     .cv-doc strong { font-weight: 600; color: #1a202c; }
   `,
   professional: `
-    .cv-doc { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1e293b; }
-    .cv-doc .cv-photo-wrap { float: right; margin: 0 0 1rem 1.5rem; }
-    .cv-doc .cv-photo { width: 80px; height: 80px; border-radius: 6px; object-fit: cover; border: 1px solid #cbd5e1; }
-    .cv-doc h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 0.15rem; color: #0f172a; letter-spacing: -0.02em; }
-    .cv-doc h2 { font-size: 0.95rem; font-weight: 400; color: #64748b; margin-bottom: 1rem; }
-    .cv-doc h3 { font-size: 0.78rem; font-weight: 700; color: #ffffff; background: #0f172a; display: inline-block; padding: 0.15rem 0.6rem; border-radius: 3px; margin-top: 1.25rem; margin-bottom: 0.5rem; clear: both; }
-    .cv-doc p { font-size: 0.875rem; line-height: 1.7; color: #334155; margin-bottom: 0.4rem; }
-    .cv-doc ul { list-style: none; padding-left: 0; margin-bottom: 0.5rem; }
-    .cv-doc li { font-size: 0.875rem; line-height: 1.7; color: #334155; margin-bottom: 0.25rem; padding-left: 1rem; position: relative; }
-    .cv-doc li::before { content: "▸"; position: absolute; left: 0; color: #0f172a; font-size: 0.75rem; top: 0.2rem; }
-    .cv-doc strong { font-weight: 600; color: #0f172a; }
+    .cv-doc { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1e293b; margin: -2rem -2rem 0 -2rem; }
+    .cv-doc .cv-header { background: #0f172a; color: #ffffff; padding: 1.75rem 2rem; display: flex; align-items: center; gap: 1.25rem; }
+    .cv-doc .cv-header .cv-photo-wrap { margin: 0; flex-shrink: 0; }
+    .cv-doc .cv-header .cv-photo { width: 72px; height: 72px; border-radius: 6px; object-fit: cover; border: 2px solid #334155; }
+    .cv-doc .cv-header .cv-header-text { flex: 1; min-width: 0; }
+    .cv-doc .cv-header h1 { font-size: 1.7rem; font-weight: 800; margin: 0 0 0.15rem 0; color: #ffffff; letter-spacing: -0.02em; }
+    .cv-doc .cv-header h2 { font-size: 0.95rem; font-weight: 400; color: #cbd5e1; margin: 0 0 0.35rem 0; }
+    .cv-doc .cv-header p { font-size: 0.78rem; color: #94a3b8; margin: 0; line-height: 1.4; }
+    .cv-doc .cv-body { padding: 1.5rem 2rem 2rem 2rem; background: #ffffff; }
+    .cv-doc .cv-body h3 { font-size: 0.85rem; font-weight: 700; color: #334155; margin-top: 1.25rem; margin-bottom: 0.5rem; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 0.25rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .cv-doc .cv-body p { font-size: 0.875rem; line-height: 1.7; color: #334155; margin-bottom: 0.4rem; }
+    .cv-doc .cv-body ul { list-style: none; padding-left: 0; margin-bottom: 0.5rem; }
+    .cv-doc .cv-body li { font-size: 0.875rem; line-height: 1.7; color: #334155; margin-bottom: 0.25rem; padding-left: 1rem; position: relative; }
+    .cv-doc .cv-body li::before { content: "▸"; position: absolute; left: 0; color: #0f172a; font-size: 0.75rem; top: 0.2rem; }
+    .cv-doc .cv-body strong { font-weight: 600; color: #0f172a; }
   `,
   premium: `
     .cv-doc { font-family: "Inter", "Segoe UI", system-ui, sans-serif; color: #1e293b; display: grid; grid-template-columns: 33% 1fr; gap: 0; margin: -2rem; min-height: calc(100% + 4rem); }
@@ -71,9 +75,13 @@ const templateStyles = {
 function injectPhoto(html, photo, template) {
   if (!photo) return html;
   const photoTag = `<div class="cv-photo-wrap"><img class="cv-photo" src="${photo}" alt="Profile photo" /></div>`;
-  // For the premium template (sidebar layout), put the photo at the top of the sidebar
+  // Premium (sidebar layout): photo at top of sidebar
   if (template === 'premium' && /<div class="cv-sidebar">/i.test(html)) {
     return html.replace(/<div class="cv-sidebar">/i, `<div class="cv-sidebar">${photoTag}`);
+  }
+  // Professional (dark header layout): photo inside the header
+  if (template === 'professional' && /<div class="cv-header">/i.test(html)) {
+    return html.replace(/<div class="cv-header">/i, `<div class="cv-header">${photoTag}`);
   }
   return photoTag + html;
 }

@@ -75,7 +75,34 @@ HTML formatting rules (strict):
 - Do NOT include any CSS, style attributes, or script tags
 - Do NOT include class attributes, EXCEPT the specific layout classes required by the chosen template (see Template-specific structure below)
 - Do NOT include <html>, <head>, or <body> tags — only the content
-- Do NOT include markdown, code blocks, or any non-HTML formatting${template === 'premium' ? `
+- Do NOT include markdown, code blocks, or any non-HTML formatting${template === 'professional' ? `
+
+Template-specific structure (REQUIRED for the "professional" template):
+The professional template uses a DARK HEADER BAR at the top with the candidate's identity, then a white body below with all sections. You MUST output exactly this structure:
+
+<div class="cv-header">
+  <div class="cv-header-text">
+    <h1>Candidate Name</h1>
+    <h2>Job Title</h2>
+    <p>Email · Phone · City, Country · LinkedIn</p>
+  </div>
+</div>
+<div class="cv-body">
+  <h3>Profil</h3> (or "Profile"/"Perfil"/etc. in the output language)
+  <p>Professional summary paragraph</p>
+  <h3>Expérience Professionnelle</h3> (or equivalent)
+  ... experience entries with <p><strong>Role — Company (dates)</strong></p> followed by <ul><li>achievement</li></ul> ...
+  <h3>Formation</h3> (or equivalent)
+  ... education entries ...
+  <h3>Compétences</h3> (or equivalent)
+  <ul><li>...</li></ul>
+  <h3>Langues</h3> (or equivalent)
+  <ul><li>...</li></ul>
+  <h3>Certifications</h3> (only if any)
+  <ul><li>...</li></ul>
+</div>
+
+The "cv-header", "cv-header-text", and "cv-body" classes are MANDATORY — do not omit them, do not rename them. Output the two top-level divs (cv-header and cv-body) as siblings (no parent wrapper). Place ALL contact info in the single <p> inside the header (separated by " · ").` : ''}${template === 'premium' ? `
 
 Template-specific structure (REQUIRED for the "premium" template):
 The premium template uses a TWO-COLUMN sidebar layout. You MUST output exactly this structure:
