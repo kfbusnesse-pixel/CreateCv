@@ -58,9 +58,14 @@ router.post('/checkout', async (req, res) => {
 
     const priceId = prices.data[0].id;
 
-    // Build success/cancel URLs
-    const domain = process.env.REPLIT_DOMAINS?.split(',')[0];
-    const baseUrl = domain ? `https://${domain}` : (req.headers.origin || 'http://localhost:5000');
+    // Build success/cancel URLs — prefer the origin of the actual request
+    // so Stripe redirects back to the same domain the user is on (preserves localStorage).
+    let baseUrl = req.headers.origin;
+    if (!baseUrl) {
+      const host = req.headers['x-forwarded-host'] || req.headers.host;
+      const proto = req.headers['x-forwarded-proto'] || (host?.includes('localhost') ? 'http' : 'https');
+      baseUrl = host ? `${proto}://${host}` : 'http://localhost:5000';
+    }
 
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
