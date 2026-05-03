@@ -16,7 +16,10 @@ const CVGeneratorPage = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState('simple');
   const [photo, setPhoto] = useState(null);
-  const [isPaid, setIsPaid] = useState(false);
+  // In dev (preview), bypass payment so the CV can be downloaded freely.
+  // In production (published build), this is false and Stripe payment is required.
+  const DEV_BYPASS_PAYMENT = import.meta.env.DEV;
+  const [isPaid, setIsPaid] = useState(DEV_BYPASS_PAYMENT);
   const [paidSessionId, setPaidSessionId] = useState(null);
 
   const formRef = useRef(null);
@@ -42,7 +45,7 @@ const CVGeneratorPage = () => {
 
   const handleCVGenerated = (content) => {
     setCvContent(content);
-    setIsPaid(false);
+    setIsPaid(DEV_BYPASS_PAYMENT);
     // Scroll to preview on mobile after generation
     if (window.innerWidth < 1024) {
       setTimeout(() => {
@@ -53,7 +56,7 @@ const CVGeneratorPage = () => {
 
   const handleTemplateChange = (tmpl) => {
     setSelectedTemplate(tmpl);
-    if (cvContent) setIsPaid(false);
+    if (cvContent) setIsPaid(DEV_BYPASS_PAYMENT);
   };
 
   const handlePay = async () => {
