@@ -72,9 +72,36 @@ HTML formatting rules (strict):
 - Use <p> for paragraphs and contact details
 - Use <ul> and <li> for bullet points
 - Use <strong> for emphasis on key terms
-- Do NOT include any CSS, class attributes, style attributes, or script tags
+- Do NOT include any CSS, style attributes, or script tags
+- Do NOT include class attributes, EXCEPT the specific layout classes required by the chosen template (see Template-specific structure below)
 - Do NOT include <html>, <head>, or <body> tags — only the content
-- Do NOT include markdown, code blocks, or any non-HTML formatting${includesCoverLetter ? `
+- Do NOT include markdown, code blocks, or any non-HTML formatting${template === 'premium' ? `
+
+Template-specific structure (REQUIRED for the "premium" template):
+The premium template uses a TWO-COLUMN sidebar layout. You MUST output exactly this structure:
+
+<div class="cv-sidebar">
+  <h3>Contact</h3>
+  <p>Email, phone, address, LinkedIn (each on its own line with a <br /> or in separate <p> tags)</p>
+  <h3>Compétences</h3> (or "Skills"/"Habilidades"/etc. in the output language)
+  <ul><li>...</li></ul>
+  <h3>Langues</h3> (or equivalent)
+  <ul><li>French (Native)</li><li>English (Fluent)</li></ul>
+  <h3>Certifications</h3> (only if the user provided any)
+  <ul><li>...</li></ul>
+</div>
+<div class="cv-main">
+  <h1>Candidate Name</h1>
+  <h2>Job Title</h2>
+  <h3>Profil</h3> (or "Profile"/"Perfil"/etc.)
+  <p>Professional summary paragraph</p>
+  <h3>Expérience Professionnelle</h3> (or equivalent)
+  ... experience entries with <p><strong>Role — Company (dates)</strong></p> followed by <ul><li>achievement</li></ul> ...
+  <h3>Formation</h3> (or "Education"/"Educación"/etc.)
+  ... education entries ...
+</div>
+
+The "cv-sidebar" and "cv-main" classes are MANDATORY — do not omit them, do not rename them, do not wrap them in any other element. Output the two divs as siblings (no parent wrapper).` : ''}${includesCoverLetter ? `
 
 After the CV, add a professional cover letter section with:
 - <h3>Cover Letter</h3> (or the equivalent in the output language)

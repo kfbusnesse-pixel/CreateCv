@@ -35,17 +35,24 @@ const templateStyles = {
     .cv-doc strong { font-weight: 600; color: #0f172a; }
   `,
   premium: `
-    .cv-doc { font-family: "Inter", "Segoe UI", system-ui, sans-serif; color: #1e293b; }
-    .cv-doc .cv-photo-wrap { text-align: center; margin-bottom: 1rem; }
-    .cv-doc .cv-photo { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 0 0 3px #7c3aed; }
-    .cv-doc h1 { font-size: 1.6rem; font-weight: 800; margin-bottom: 0.2rem; color: #0f172a; letter-spacing: -0.02em; }
-    .cv-doc h2 { font-size: 1rem; font-weight: 500; color: #64748b; margin-bottom: 1.25rem; }
-    .cv-doc h3 { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #ffffff; background: #7c3aed; display: inline-block; padding: 0.2rem 0.7rem; border-radius: 4px; margin-top: 1.25rem; margin-bottom: 0.6rem; }
-    .cv-doc p { font-size: 0.875rem; line-height: 1.7; color: #334155; margin-bottom: 0.4rem; }
-    .cv-doc ul { list-style: none; padding-left: 0; margin-bottom: 0.5rem; }
-    .cv-doc li { font-size: 0.875rem; line-height: 1.7; color: #334155; margin-bottom: 0.25rem; padding-left: 1rem; position: relative; }
-    .cv-doc li::before { content: "▸"; position: absolute; left: 0; color: #7c3aed; font-size: 0.75rem; top: 0.2rem; }
-    .cv-doc strong { font-weight: 600; color: #0f172a; }
+    .cv-doc { font-family: "Inter", "Segoe UI", system-ui, sans-serif; color: #1e293b; display: grid; grid-template-columns: 33% 1fr; gap: 0; margin: -2rem; min-height: calc(100% + 4rem); }
+    .cv-doc .cv-sidebar { background: #5b21b6; color: #ede9fe; padding: 1.75rem 1.25rem; }
+    .cv-doc .cv-sidebar .cv-photo-wrap { text-align: center; margin: 0 0 1rem 0; }
+    .cv-doc .cv-sidebar .cv-photo { width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 3px solid #ede9fe; box-shadow: 0 0 0 2px #7c3aed; }
+    .cv-doc .cv-sidebar h3 { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #ddd6fe; margin-top: 1.25rem; margin-bottom: 0.5rem; border-bottom: 1px solid #7c3aed; padding-bottom: 0.25rem; }
+    .cv-doc .cv-sidebar p { font-size: 0.78rem; line-height: 1.55; color: #ede9fe; margin-bottom: 0.35rem; word-break: break-word; }
+    .cv-doc .cv-sidebar ul { list-style: none; padding-left: 0; margin-bottom: 0.5rem; }
+    .cv-doc .cv-sidebar li { font-size: 0.78rem; line-height: 1.55; color: #ede9fe; margin-bottom: 0.25rem; }
+    .cv-doc .cv-sidebar strong { color: #ffffff; font-weight: 600; }
+    .cv-doc .cv-main { padding: 1.75rem 1.5rem; background: #ffffff; }
+    .cv-doc .cv-main h1 { font-size: 1.6rem; font-weight: 800; margin-bottom: 0.2rem; color: #0f172a; letter-spacing: -0.02em; }
+    .cv-doc .cv-main h2 { font-size: 1rem; font-weight: 500; color: #7c3aed; margin-bottom: 1.25rem; }
+    .cv-doc .cv-main h3 { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #5b21b6; margin-top: 1.25rem; margin-bottom: 0.5rem; border-bottom: 2px solid #ddd6fe; padding-bottom: 0.25rem; }
+    .cv-doc .cv-main p { font-size: 0.875rem; line-height: 1.7; color: #334155; margin-bottom: 0.4rem; }
+    .cv-doc .cv-main ul { list-style: none; padding-left: 0; margin-bottom: 0.5rem; }
+    .cv-doc .cv-main li { font-size: 0.875rem; line-height: 1.7; color: #334155; margin-bottom: 0.25rem; padding-left: 1rem; position: relative; }
+    .cv-doc .cv-main li::before { content: "▸"; position: absolute; left: 0; color: #7c3aed; font-size: 0.75rem; top: 0.2rem; }
+    .cv-doc .cv-main strong { font-weight: 600; color: #0f172a; }
   `,
   'premium-cover': `
     .cv-doc { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #111827; }
@@ -61,9 +68,14 @@ const templateStyles = {
   `,
 };
 
-function injectPhoto(html, photo) {
+function injectPhoto(html, photo, template) {
   if (!photo) return html;
-  return `<div class="cv-photo-wrap"><img class="cv-photo" src="${photo}" alt="Profile photo" /></div>` + html;
+  const photoTag = `<div class="cv-photo-wrap"><img class="cv-photo" src="${photo}" alt="Profile photo" /></div>`;
+  // For the premium template (sidebar layout), put the photo at the top of the sidebar
+  if (template === 'premium' && /<div class="cv-sidebar">/i.test(html)) {
+    return html.replace(/<div class="cv-sidebar">/i, `<div class="cv-sidebar">${photoTag}`);
+  }
+  return photoTag + html;
 }
 
 /* ─── Component ─────────────────────────────────────────────────── */
@@ -71,7 +83,7 @@ const CVPreview = ({ cvContent, isGenerating, template = 'simple', photo = null,
   const { t } = useLanguage();
   const [isDownloading, setIsDownloading] = useState(false);
 
-  const renderedContent = cvContent ? injectPhoto(cvContent, photo) : '';
+  const renderedContent = cvContent ? injectPhoto(cvContent, photo, template) : '';
   const style = templateStyles[template] || templateStyles.simple;
 
   /* ── Loading */
