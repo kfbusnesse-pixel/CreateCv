@@ -128,7 +128,23 @@ const CVPreview = ({ cvContent, isGenerating, template = 'simple', photo = null,
         margin: [0.75, 0.75, 0.75, 0.75],
         filename: 'cv-professionnel.pdf',
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          // Inject the template <style> tag into the cloned document's <head>
+          // so html2canvas reliably applies the template-specific CSS.
+          onclone: (clonedDoc) => {
+            const styleEl = clonedDoc.createElement('style');
+            styleEl.textContent = style;
+            clonedDoc.head.appendChild(styleEl);
+            // Remove copy-protection styles in the export
+            const node = clonedDoc.getElementById('cv-content-print');
+            if (node) {
+              node.style.userSelect = 'auto';
+              node.style.WebkitUserSelect = 'auto';
+            }
+          },
+        },
         jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
       }).from(element).save();
       toast.success(t('cvGenerated'));
