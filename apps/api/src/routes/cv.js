@@ -123,11 +123,18 @@ Important: Make this CV stand out. Rewrite all descriptions professionally. Add 
       max_completion_tokens: includesCoverLetter ? 3500 : 2500,
     });
 
-    const generatedCVText = completion.choices[0]?.message?.content || '';
+    let generatedCVText = completion.choices[0]?.message?.content || '';
 
     if (!generatedCVText) {
       throw new Error('Empty response from OpenAI');
     }
+
+    // Strip any markdown code fences that GPT-4o sometimes wraps the HTML in
+    generatedCVText = generatedCVText
+      .trim()
+      .replace(/^```(?:html|HTML)?\s*\n?/i, '')
+      .replace(/\n?```\s*$/i, '')
+      .trim();
 
     logger.info('CV generated successfully for:', name);
 
