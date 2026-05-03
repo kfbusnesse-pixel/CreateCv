@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { Helmet } from 'react-helmet';
 import { motion } from 'framer-motion';
-import { Check, Sparkles, Lock, Loader2 } from 'lucide-react';
+import { Check, Sparkles, Lock, Loader2, Zap } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext.jsx';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
@@ -15,10 +15,9 @@ const TEMPLATES = [
     labelKey: 'templateSimple',
     descKey: 'templateSimpleDesc',
     priceKey: 'templateSimplePrice',
-    color: 'from-blue-500 to-blue-600',
-    accent: 'text-blue-600',
-    border: 'border-blue-200',
-    ring: 'ring-blue-500',
+    gradient: 'linear-gradient(135deg, #3b82f6, #6366f1)',
+    glow: 'rgba(99,102,241,0.3)',
+    badge: null,
     features: ['featureSimple1', 'featureSimple2', 'featureSimple3', 'featureSimple4'],
   },
   {
@@ -26,10 +25,9 @@ const TEMPLATES = [
     labelKey: 'templateProfessional',
     descKey: 'templateProfessionalDesc',
     priceKey: 'templateProfessionalPrice',
-    color: 'from-slate-700 to-slate-800',
-    accent: 'text-slate-700',
-    border: 'border-slate-200',
-    ring: 'ring-slate-700',
+    gradient: 'linear-gradient(135deg, #475569, #1e293b)',
+    glow: 'rgba(71,85,105,0.3)',
+    badge: null,
     features: ['featurePro1', 'featurePro2', 'featurePro3', 'featurePro4'],
   },
   {
@@ -37,11 +35,9 @@ const TEMPLATES = [
     labelKey: 'templatePremium',
     descKey: 'templatePremiumDesc',
     priceKey: 'templatePremiumPrice',
-    color: 'from-violet-600 to-purple-700',
-    accent: 'text-violet-600',
-    border: 'border-violet-200',
-    ring: 'ring-violet-500',
-    popular: true,
+    gradient: 'linear-gradient(135deg, #7c3aed, #a855f7, #ec4899)',
+    glow: 'rgba(124,58,237,0.4)',
+    badge: 'mostPopular',
     features: ['featurePremium1', 'featurePremium2', 'featurePremium3', 'featurePremium4'],
   },
   {
@@ -49,10 +45,9 @@ const TEMPLATES = [
     labelKey: 'templatePremiumCover',
     descKey: 'templatePremiumCoverDesc',
     priceKey: 'templatePremiumCoverPrice',
-    color: 'from-teal-600 to-emerald-700',
-    accent: 'text-teal-600',
-    border: 'border-teal-200',
-    ring: 'ring-teal-500',
+    gradient: 'linear-gradient(135deg, #0d9488, #059669)',
+    glow: 'rgba(13,148,136,0.3)',
+    badge: null,
     features: ['featureCover1', 'featureCover2', 'featureCover3', 'featureCover4'],
   },
 ];
@@ -89,59 +84,95 @@ const PricingPage = () => {
         <Header />
 
         <main className="flex-1">
-          <section className="py-20 bg-gradient-to-b from-muted/50 to-background">
-            <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-
+          {/* Hero */}
+          <section className="relative py-24 overflow-hidden"
+            style={{ background: 'linear-gradient(135deg, #0d0521 0%, #1a0b3b 50%, #0f1c45 100%)' }}>
+            <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[400px] opacity-25"
+              style={{ background: 'radial-gradient(ellipse, #7c3aed 0%, transparent 70%)', filter: 'blur(60px)' }} />
+            <div className="relative container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                 className="text-center mb-4"
               >
-                <h1 className="text-4xl md:text-5xl font-bold mb-4">{t('pricingTitle')}</h1>
-                <p className="text-lg text-muted-foreground max-w-xl mx-auto mb-4">{t('pricingSubtitle')}</p>
-                <div className="inline-flex items-center gap-2 bg-primary/10 text-primary text-sm font-semibold px-4 py-2 rounded-full">
+                <span className="inline-block text-xs font-bold uppercase tracking-widest mb-4" style={{ color: '#a78bfa' }}>
+                  Paiement unique
+                </span>
+                <h1 className="text-gradient text-4xl md:text-5xl lg:text-6xl font-extrabold mb-5 tracking-tight">
+                  {t('pricingTitle')}
+                </h1>
+                <p className="text-lg max-w-xl mx-auto mb-6" style={{ color: 'rgba(196,181,253,0.7)' }}>
+                  {t('pricingSubtitle')}
+                </p>
+                <div className="inline-flex items-center gap-2 text-sm font-semibold px-5 py-2 rounded-full"
+                  style={{ background: 'rgba(124,58,237,0.2)', border: '1px solid rgba(167,139,250,0.3)', color: '#c4b5fd' }}>
                   <Lock className="h-4 w-4" />
                   {t('oneTimePayment')}
                 </div>
               </motion.div>
+            </div>
+          </section>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
+          {/* Cards */}
+          <section className="py-16 bg-gradient-to-b from-[#faf5ff] to-white">
+            <div className="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 -mt-10">
                 {TEMPLATES.map((tpl, i) => (
                   <motion.div
                     key={tpl.key}
                     initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: i * 0.1 }}
-                    className={`relative flex flex-col bg-card border-2 ${tpl.border} rounded-2xl p-6 shadow-sm hover:shadow-lg transition-shadow ${tpl.popular ? `ring-2 ${tpl.ring}` : ''}`}
+                    transition={{ duration: 0.5, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }}
+                    className={`relative flex flex-col bg-white rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 ${tpl.badge ? 'ring-2' : ''}`}
+                    style={{
+                      boxShadow: tpl.badge
+                        ? `0 0 0 2px #7c3aed, 0 20px 60px ${tpl.glow}`
+                        : `0 4px 24px rgba(0,0,0,0.07)`,
+                    }}
+                    onMouseEnter={e => {
+                      e.currentTarget.style.boxShadow = `0 20px 60px ${tpl.glow}, 0 4px 16px rgba(0,0,0,0.05)`;
+                    }}
+                    onMouseLeave={e => {
+                      e.currentTarget.style.boxShadow = tpl.badge
+                        ? `0 0 0 2px #7c3aed, 0 20px 60px ${tpl.glow}`
+                        : `0 4px 24px rgba(0,0,0,0.07)`;
+                    }}
                   >
-                    {tpl.popular && (
-                      <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                        <span className="bg-amber-400 text-amber-900 text-xs font-bold px-3 py-1 rounded-full shadow">
-                          {t('mostPopular')}
+                    {tpl.badge && (
+                      <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full text-white"
+                          style={{ background: 'linear-gradient(135deg, #7c3aed, #ec4899)' }}>
+                          <Zap className="h-3 w-3" />
+                          {t(tpl.badge)}
                         </span>
                       </div>
                     )}
 
-                    <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${tpl.color} flex items-center justify-center mb-4`}>
-                      <Sparkles className="h-6 w-6 text-white" />
+                    <div className="w-11 h-11 rounded-xl flex items-center justify-center mb-5 shadow-lg"
+                      style={{ background: tpl.gradient }}>
+                      <Sparkles className="h-5 w-5 text-white" />
                     </div>
 
-                    <h2 className="text-lg font-bold mb-1">{t(tpl.labelKey)}</h2>
-                    <p className="text-sm text-muted-foreground mb-4">{t(tpl.descKey)}</p>
+                    <h2 className="text-base font-bold mb-1">{t(tpl.labelKey)}</h2>
+                    <p className="text-xs text-muted-foreground mb-5 leading-relaxed">{t(tpl.descKey)}</p>
 
                     <div className="mb-6">
-                      <span className={`text-3xl font-bold ${tpl.accent}`}>{t(tpl.priceKey)}</span>
+                      <span className="text-3xl font-extrabold tracking-tight"
+                        style={{ background: tpl.gradient, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
+                        {t(tpl.priceKey)}
+                      </span>
                       <p className="text-xs text-muted-foreground mt-1">{t('oneTimeLabel')}</p>
                     </div>
 
-                    <ul className="space-y-2 mb-6 flex-1">
+                    <ul className="space-y-2.5 mb-6 flex-1">
                       {tpl.features.map((fKey) => (
-                        <li key={fKey} className="flex items-start gap-2">
-                          <div className={`flex-shrink-0 w-4 h-4 rounded-full bg-gradient-to-br ${tpl.color} flex items-center justify-center mt-0.5`}>
+                        <li key={fKey} className="flex items-start gap-2.5">
+                          <div className="flex-shrink-0 w-4 h-4 rounded-full flex items-center justify-center mt-0.5"
+                            style={{ background: tpl.gradient }}>
                             <Check className="h-2.5 w-2.5 text-white" />
                           </div>
-                          <span className="text-sm text-muted-foreground">{t(fKey)}</span>
+                          <span className="text-sm text-muted-foreground leading-tight">{t(fKey)}</span>
                         </li>
                       ))}
                     </ul>
@@ -149,8 +180,8 @@ const PricingPage = () => {
                     <Button
                       onClick={() => handleCheckout(tpl.key)}
                       disabled={loadingKey !== null}
-                      className={`w-full bg-gradient-to-br ${tpl.color} text-white hover:opacity-90 border-0`}
-                      size="sm"
+                      className="w-full text-white font-semibold border-0 py-5"
+                      style={{ background: tpl.gradient }}
                     >
                       {loadingKey === tpl.key ? (
                         <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Loading…</>
@@ -162,14 +193,16 @@ const PricingPage = () => {
                 ))}
               </div>
 
+              {/* Security badge */}
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.5, delay: 0.5 }}
-                className="mt-12 text-center"
+                transition={{ duration: 0.5, delay: 0.6 }}
+                className="mt-14 text-center"
               >
-                <div className="inline-flex items-center gap-2 text-sm text-muted-foreground bg-muted px-5 py-3 rounded-full">
-                  <Lock className="h-4 w-4" />
+                <div className="inline-flex items-center gap-2 text-sm text-muted-foreground px-6 py-3 rounded-full"
+                  style={{ background: 'rgba(124,58,237,0.06)', border: '1px solid rgba(124,58,237,0.12)' }}>
+                  <Lock className="h-4 w-4 text-primary" />
                   {t('pricingSecure')}
                 </div>
               </motion.div>
