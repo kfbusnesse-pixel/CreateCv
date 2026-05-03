@@ -11,6 +11,7 @@ const CVImport = ({ onDataExtracted, onSkip }) => {
   const { t } = useLanguage();
   const [isDragging, setIsDragging] = useState(false);
   const [status, setStatus] = useState('idle'); // idle | extracting | success | error
+  const [errorMsg, setErrorMsg] = useState('');
   const [fileName, setFileName] = useState('');
   const fileRef = useRef(null);
 
@@ -54,6 +55,7 @@ const CVImport = ({ onDataExtracted, onSkip }) => {
       }
     } catch (err) {
       console.error('CV import error:', err);
+      setErrorMsg(err?.message || '');
       setStatus('error');
     }
   };
@@ -168,7 +170,7 @@ const CVImport = ({ onDataExtracted, onSkip }) => {
         <div className="flex items-start gap-3 p-4 rounded-xl border border-destructive/20 bg-destructive/5">
           <AlertCircle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-destructive">{t('importError')}</p>
+            <p className="text-sm font-medium text-destructive">{errorMsg || t('importError')}</p>
           </div>
           <button
             type="button"
