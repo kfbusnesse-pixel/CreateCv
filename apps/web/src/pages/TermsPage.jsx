@@ -62,7 +62,7 @@ const TermsPage = () => {
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   En cas d'échec technique imputable à CurriculAI empêchant la génération ou le téléchargement du CV
                   payé, l'utilisateur peut demander un remboursement intégral en écrivant à
-                  <strong> support@cvgeneratorai.com </strong> dans un délai de 7 jours après l'achat, en joignant la
+                  <strong> kfbusnesse@gmail.com </strong> dans un délai de 7 jours après l'achat, en joignant la
                   preuve de paiement. Le remboursement est effectué sous 14 jours via le moyen de paiement initial.
                 </p>
               </div>

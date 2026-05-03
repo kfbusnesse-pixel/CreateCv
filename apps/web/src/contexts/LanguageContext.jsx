@@ -227,7 +227,7 @@ const translations = {
     termsBody: 'By using CV Generator AI you agree to use the service for lawful purposes only. The generated CVs are provided as-is. We are not responsible for any hiring decisions made based on the generated content.',
 
     legalTitle: 'Legal Notice',
-    legalBody: 'CV Generator AI is an online service. This site is published for informational purposes. The content is provided as-is without any warranty. For any legal inquiries, please contact us at support@cvgeneratorai.com.',
+    legalBody: 'CV Generator AI is an online service. This site is published for informational purposes. The content is provided as-is without any warranty. For any legal inquiries, please contact us at kfbusnesse@gmail.com.',
   },
   FR: {
     signIn: 'Se connecter',
@@ -452,7 +452,7 @@ const translations = {
     termsBody: 'En utilisant CV Generator AI, vous acceptez d\'utiliser le service à des fins légales uniquement. Les CV générés sont fournis tels quels. Nous ne sommes pas responsables des décisions d\'embauche prises sur la base du contenu généré.',
 
     legalTitle: 'Mentions légales',
-    legalBody: 'CV Generator AI est un service en ligne. Ce site est publié à titre informatif. Le contenu est fourni tel quel sans aucune garantie. Pour toute demande juridique, veuillez nous contacter à support@cvgeneratorai.com.',
+    legalBody: 'CV Generator AI est un service en ligne. Ce site est publié à titre informatif. Le contenu est fourni tel quel sans aucune garantie. Pour toute demande juridique, veuillez nous contacter à kfbusnesse@gmail.com.',
   },
   ES: {
     signIn: 'Iniciar sesión',
@@ -677,7 +677,7 @@ const translations = {
     termsBody: 'Al usar CV Generator AI, aceptas utilizar el servicio solo para fines legales. Los CVs generados se proporcionan tal como están.',
 
     legalTitle: 'Aviso legal',
-    legalBody: 'CV Generator AI es un servicio en línea. Este sitio se publica con fines informativos. El contenido se proporciona tal cual sin ninguna garantía. Para consultas legales, contáctenos en support@cvgeneratorai.com.',
+    legalBody: 'CV Generator AI es un servicio en línea. Este sitio se publica con fines informativos. El contenido se proporciona tal cual sin ninguna garantía. Para consultas legales, contáctenos en kfbusnesse@gmail.com.',
   },
   AR: {
     signIn: 'تسجيل الدخول',
@@ -902,7 +902,7 @@ const translations = {
     termsBody: 'باستخدام CV Generator AI، فإنك توافق على استخدام الخدمة لأغراض مشروعة فقط. يتم توفير السير الذاتية المُنشأة كما هي.',
 
     legalTitle: 'الإشعار القانوني',
-    legalBody: 'CV Generator AI هو خدمة عبر الإنترنت. هذا الموقع منشور لأغراض إعلامية. يتم توفير المحتوى كما هو دون أي ضمان. لأي استفسارات قانونية، يرجى التواصل معنا على support@cvgeneratorai.com.',
+    legalBody: 'CV Generator AI هو خدمة عبر الإنترنت. هذا الموقع منشور لأغراض إعلامية. يتم توفير المحتوى كما هو دون أي ضمان. لأي استفسارات قانونية، يرجى التواصل معنا على kfbusnesse@gmail.com.',
   },
 };
 
