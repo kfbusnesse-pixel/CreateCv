@@ -25,7 +25,7 @@ const templateStyles = {
     .cv-doc { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1e293b; margin: -2rem -2rem 0 -2rem; }
     .cv-doc .cv-header { background: #0f172a; color: #ffffff; padding: 1.75rem 2rem; display: flex; align-items: center; gap: 1.25rem; }
     .cv-doc .cv-header .cv-photo-wrap { margin: 0; flex-shrink: 0; }
-    .cv-doc .cv-header .cv-photo { width: 72px; height: 72px; border-radius: 6px; object-fit: cover; border: 2px solid #334155; }
+    .cv-doc .cv-header .cv-photo { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 2px solid #334155; }
     .cv-doc .cv-header .cv-header-text { flex: 1; min-width: 0; }
     .cv-doc .cv-header h1 { font-size: 1.7rem; font-weight: 800; margin: 0 0 0.15rem 0; color: #ffffff; letter-spacing: -0.02em; }
     .cv-doc .cv-header h2 { font-size: 0.95rem; font-weight: 400; color: #cbd5e1; margin: 0 0 0.35rem 0; }
