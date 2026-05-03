@@ -29,7 +29,7 @@ const LegalPage = () => {
                   <strong>SIRET :</strong> [À compléter — obligatoire en France]<br />
                   <strong>Numéro TVA intracommunautaire :</strong> [Si applicable]<br />
                   <strong>Directeur de la publication :</strong> [À compléter]<br />
-                  <strong>Email :</strong> legal@cvgeneratorai.com
+                  <strong>Email :</strong> support@cvgeneratorai.com
                 </p>
                 <h2 className="text-xl font-semibold text-foreground mt-8 mb-2">Hébergement</h2>
                 <p>
