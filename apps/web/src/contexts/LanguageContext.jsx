@@ -19,7 +19,7 @@ const translations = {
     statsUsers: 'CVs Generated',
     statsLanguages: 'Languages',
     statsRating: 'User Rating',
-    statsFree: 'Always Free to Try',
+    statsFree: 'From €4.99 · One-time payment',
 
     howItWorksTitle: 'How It Works',
     howItWorksSubtitle: 'Create your professional CV in 3 simple steps',
@@ -42,7 +42,7 @@ const translations = {
 
     ctaTitle: 'Ready to create your professional CV?',
     ctaSubtitle: 'Join thousands of professionals who have created their perfect CV with AI',
-    ctaButtonPrimary: 'Start for Free',
+    ctaButtonPrimary: 'Create My CV',
     ctaButtonSecondary: 'See Pricing',
 
     pricingTitle: 'Simple, One-Time Pricing',
@@ -238,7 +238,7 @@ const translations = {
     signInBack: 'Back to Home',
 
     aboutTitle: 'About CV Generator AI',
-    aboutBody: 'CV Generator AI is a free tool that helps you create professional, tailored resumes in minutes using the power of artificial intelligence. Simply fill in your information, choose your language, and let our AI craft a polished CV ready for employers.',
+    aboutBody: 'CurriculAI helps you create professional, tailored resumes in minutes using the power of artificial intelligence. Simply fill in your information, choose your language, and let our AI craft a polished CV ready for employers. Pay once to download — no subscription, no hidden fees.',
 
     privacyTitle: 'Privacy Policy',
     privacyBody: 'We take your privacy seriously. The information you enter to generate your CV is used solely to create your resume and is not stored on our servers. We do not share your personal data with third parties.',
@@ -264,7 +264,7 @@ const translations = {
     statsUsers: 'CV générés',
     statsLanguages: 'Langues',
     statsRating: 'Note utilisateurs',
-    statsFree: 'Toujours gratuit pour essayer',
+    statsFree: 'À partir de 4,99€ · Paiement unique',
 
     howItWorksTitle: 'Comment ça marche',
     howItWorksSubtitle: 'Créez votre CV professionnel en 3 étapes simples',
@@ -287,7 +287,7 @@ const translations = {
 
     ctaTitle: 'Prêt à créer votre CV professionnel ?',
     ctaSubtitle: 'Rejoignez des milliers de professionnels qui ont créé leur CV parfait grâce à l\'IA',
-    ctaButtonPrimary: 'Commencer gratuitement',
+    ctaButtonPrimary: 'Créer mon CV',
     ctaButtonSecondary: 'Voir les tarifs',
 
     pricingTitle: 'Tarification simple, paiement unique',
@@ -483,7 +483,7 @@ const translations = {
     signInBack: 'Retour à l\'accueil',
 
     aboutTitle: 'À propos de CV Generator AI',
-    aboutBody: 'CV Generator AI est un outil gratuit qui vous aide à créer des CV professionnels et personnalisés en quelques minutes grâce à l\'intelligence artificielle. Remplissez simplement vos informations, choisissez votre langue, et laissez notre IA rédiger un CV soigné prêt pour les employeurs.',
+    aboutBody: 'CurriculAI vous aide à créer des CV professionnels et personnalisés en quelques minutes grâce à l\'intelligence artificielle. Remplissez vos informations, choisissez votre langue, et laissez notre IA rédiger un CV soigné prêt pour les employeurs. Payez une seule fois pour télécharger — sans abonnement, sans frais cachés.',
 
     privacyTitle: 'Politique de confidentialité',
     privacyBody: 'Nous prenons votre confidentialité au sérieux. Les informations que vous saisissez pour générer votre CV sont utilisées uniquement pour créer votre CV et ne sont pas stockées sur nos serveurs. Nous ne partageons pas vos données personnelles avec des tiers.',
@@ -509,7 +509,7 @@ const translations = {
     statsUsers: 'CVs generados',
     statsLanguages: 'Idiomas',
     statsRating: 'Valoración usuarios',
-    statsFree: 'Siempre gratis para probar',
+    statsFree: 'Desde 4,99€ · Pago único',
 
     howItWorksTitle: 'Cómo funciona',
     howItWorksSubtitle: 'Crea tu CV profesional en 3 sencillos pasos',
@@ -532,7 +532,7 @@ const translations = {
 
     ctaTitle: '¿Listo para crear tu CV profesional?',
     ctaSubtitle: 'Únete a miles de profesionales que han creado su CV perfecto con IA',
-    ctaButtonPrimary: 'Empezar gratis',
+    ctaButtonPrimary: 'Crear mi CV',
     ctaButtonSecondary: 'Ver precios',
 
     pricingTitle: 'Precios simples, pago único',
@@ -728,7 +728,7 @@ const translations = {
     signInBack: 'Volver al inicio',
 
     aboutTitle: 'Acerca de CV Generator AI',
-    aboutBody: 'CV Generator AI es una herramienta gratuita que te ayuda a crear currículums profesionales y personalizados en minutos usando el poder de la inteligencia artificial.',
+    aboutBody: 'CurriculAI te ayuda a crear currículums profesionales y personalizados en minutos usando el poder de la inteligencia artificial. Rellena tus datos, elige tu idioma y deja que nuestra IA cree tu CV perfecto. Paga una sola vez para descargarlo — sin suscripción, sin costes ocultos.',
 
     privacyTitle: 'Política de privacidad',
     privacyBody: 'Nos tomamos tu privacidad en serio. La información que ingresas para generar tu CV se usa únicamente para crear tu currículum y no se almacena en nuestros servidores.',
@@ -754,7 +754,7 @@ const translations = {
     statsUsers: 'سيرة ذاتية تم إنشاؤها',
     statsLanguages: 'لغات',
     statsRating: 'تقييم المستخدمين',
-    statsFree: 'مجاني دائماً للتجربة',
+    statsFree: 'من 4.99€ · دفع واحد',
 
     howItWorksTitle: 'كيف يعمل',
     howItWorksSubtitle: 'أنشئ سيرتك الذاتية المهنية في 3 خطوات بسيطة',
@@ -777,7 +777,7 @@ const translations = {
 
     ctaTitle: 'هل أنت مستعد لإنشاء سيرتك الذاتية الاحترافية؟',
     ctaSubtitle: 'انضم إلى آلاف المحترفين الذين أنشأوا سيرتهم الذاتية المثالية بمساعدة الذكاء الاصطناعي',
-    ctaButtonPrimary: 'ابدأ مجاناً',
+    ctaButtonPrimary: 'أنشئ سيرتي الذاتية',
     ctaButtonSecondary: 'عرض الأسعار',
 
     pricingTitle: 'أسعار بسيطة، دفع واحد',
@@ -973,7 +973,7 @@ const translations = {
     signInBack: 'العودة إلى الرئيسية',
 
     aboutTitle: 'حول CV Generator AI',
-    aboutBody: 'CV Generator AI هو أداة مجانية تساعدك على إنشاء سير ذاتية احترافية ومخصصة في دقائق باستخدام قوة الذكاء الاصطناعي.',
+    aboutBody: 'CurriculAI يساعدك على إنشاء سير ذاتية احترافية ومخصصة في دقائق باستخدام قوة الذكاء الاصطناعي. أدخل معلوماتك واختر لغتك وادفع مرة واحدة للتنزيل — بدون اشتراك، بدون رسوم خفية.',
 
     privacyTitle: 'سياسة الخصوصية',
     privacyBody: 'نحن نأخذ خصوصيتك على محمل الجد. المعلومات التي تدخلها لإنشاء سيرتك الذاتية تُستخدم فقط لإنشاء سيرتك الذاتية ولا تُخزن على خوادمنا.',
