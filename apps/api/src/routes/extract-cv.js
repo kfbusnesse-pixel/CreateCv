@@ -2,9 +2,42 @@ import express from 'express';
 import multer from 'multer';
 import OpenAI from 'openai';
 import { createRequire } from 'module';
+import { spawn } from 'child_process';
+import { promises as fs } from 'fs';
+import path from 'path';
+import os from 'os';
 const require = createRequire(import.meta.url);
 const pdfParse = require('pdf-parse');
 import logger from '../utils/logger.js';
+
+// Convert a PDF buffer to an array of PNG page images using poppler's pdftoppm.
+// Used as a fallback when a PDF has no extractable text (image-only / scanned PDFs,
+// including PDFs produced by html2pdf.js which embed the page as a raster image).
+async function pdfBufferToPngs(buffer, maxPages = 2) {
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'cvpdf-'));
+  const inFile = path.join(tmpDir, 'in.pdf');
+  const outPrefix = path.join(tmpDir, 'page');
+  await fs.writeFile(inFile, buffer);
+  try {
+    await new Promise((resolve, reject) => {
+      const p = spawn('pdftoppm', ['-png', '-r', '150', '-l', String(maxPages), inFile, outPrefix]);
+      let stderr = '';
+      p.stderr.on('data', (d) => { stderr += d.toString(); });
+      p.on('error', reject);
+      p.on('close', (code) => code === 0 ? resolve() : reject(new Error(`pdftoppm exited ${code}: ${stderr}`)));
+    });
+    const files = (await fs.readdir(tmpDir))
+      .filter((f) => f.startsWith('page') && f.endsWith('.png'))
+      .sort();
+    const images = [];
+    for (const f of files) {
+      images.push(await fs.readFile(path.join(tmpDir, f)));
+    }
+    return images;
+  } finally {
+    fs.rm(tmpDir, { recursive: true, force: true }).catch(() => {});
+  }
+}
 
 const extractRouter = express.Router();
 
@@ -56,27 +89,28 @@ Rules:
 - If the document contains a cover letter too, extract CV info only
 - Detect the language automatically and return content in the same language`;
 
-async function extractWithVision(openai, imageBase64, mimeType) {
+async function extractWithVision(openai, images) {
+  // images: Array<{ base64: string, mimeType: string }>
+  const imageParts = images.map((img) => ({
+    type: 'image_url',
+    image_url: {
+      url: `data:${img.mimeType};base64,${img.base64}`,
+      detail: 'high',
+    },
+  }));
   const completion = await openai.chat.completions.create({
     model: 'gpt-4o',
     messages: [
-      {
-        role: 'system',
-        content: EXTRACTION_SYSTEM_PROMPT,
-      },
+      { role: 'system', content: EXTRACTION_SYSTEM_PROMPT },
       {
         role: 'user',
         content: [
-          {
-            type: 'image_url',
-            image_url: {
-              url: `data:${mimeType};base64,${imageBase64}`,
-              detail: 'high',
-            },
-          },
+          ...imageParts,
           {
             type: 'text',
-            text: 'Extract all CV information from this image and return the JSON object as instructed.',
+            text: images.length > 1
+              ? 'Extract all CV information from these page images (in order) and return the JSON object as instructed.'
+              : 'Extract all CV information from this image and return the JSON object as instructed.',
           },
         ],
       },
@@ -135,20 +169,40 @@ extractRouter.post('/', upload.single('cvFile'), async (req, res) => {
     if (mimetype.startsWith('image/')) {
       // Vision extraction
       const base64 = buffer.toString('base64');
-      rawResult = await extractWithVision(openai, base64, mimetype);
+      rawResult = await extractWithVision(openai, [{ base64, mimeType: mimetype }]);
 
     } else if (mimetype === 'application/pdf') {
-      // PDF text extraction then GPT
-      const pdfData = await pdfParse(buffer);
-      const text = pdfData.text.trim();
-      if (!text || text.length < 20) {
-        // Scanned / image-only PDF — not supported by vision API
-        return res.status(422).json({
-          success: false,
-          error: 'Ce PDF est scanné (image) et ne contient pas de texte extractible. Veuillez convertir votre CV en PDF texte, ou prendre une capture d\'écran (PNG/JPG) de votre CV.',
-        });
+      // PDF text extraction then GPT — falls back to vision OCR for image-only PDFs
+      let text = '';
+      try {
+        const pdfData = await pdfParse(buffer);
+        text = (pdfData.text || '').trim();
+      } catch (e) {
+        logger.warn('pdf-parse failed, will try vision fallback:', e.message);
       }
-      rawResult = await extractWithText(openai, text);
+
+      if (text && text.length >= 20) {
+        rawResult = await extractWithText(openai, text);
+      } else {
+        // No extractable text (scanned PDF or PDF generated as a raster image,
+        // e.g. by html2pdf.js). Render pages to PNG and use GPT-4o vision.
+        logger.info('PDF has no extractable text — falling back to vision OCR');
+        try {
+          const pageImages = await pdfBufferToPngs(buffer, 2);
+          if (!pageImages.length) throw new Error('No pages rendered');
+          const visionImages = pageImages.map((buf) => ({
+            base64: buf.toString('base64'),
+            mimeType: 'image/png',
+          }));
+          rawResult = await extractWithVision(openai, visionImages);
+        } catch (e) {
+          logger.error('PDF vision OCR fallback failed:', e);
+          return res.status(422).json({
+            success: false,
+            error: 'Impossible de lire ce PDF. Essayez de prendre une capture d\'écran (PNG/JPG) de votre CV et réimportez-la.',
+          });
+        }
+      }
 
     } else if (mimetype === 'text/plain') {
       const text = buffer.toString('utf-8');
