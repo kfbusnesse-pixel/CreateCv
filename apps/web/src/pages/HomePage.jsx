@@ -22,13 +22,6 @@ const fadeUp = {
 const HomePage = () => {
   const { t } = useLanguage();
 
-  const stats = [
-    { value: '50 000+', label: t('statsUsers'), icon: Users },
-    { value: '4', label: t('statsLanguages'), icon: Languages },
-    { value: '4.9 / 5', label: t('statsRating'), icon: Star },
-    { value: '100%', label: t('statsFree'), icon: ThumbsUp },
-  ];
-
   const steps = [
     { number: '01', icon: FileText, title: t('step1Title'), desc: t('step1Desc') },
     { number: '02', icon: Palette, title: t('step2Title'), desc: t('step2Desc') },
@@ -40,12 +33,6 @@ const HomePage = () => {
     { icon: Globe, title: t('feature2Title'), description: t('feature2Desc') },
     { icon: FileDown, title: t('feature3Title'), description: t('feature3Desc') },
     { icon: Zap, title: t('feature4Title'), description: t('feature4Desc') },
-  ];
-
-  const testimonials = [
-    { text: t('testimonial1Text'), author: t('testimonial1Author'), role: t('testimonial1Role') },
-    { text: t('testimonial2Text'), author: t('testimonial2Author'), role: t('testimonial2Role') },
-    { text: t('testimonial3Text'), author: t('testimonial3Author'), role: t('testimonial3Role') },
   ];
 
   return (
@@ -138,34 +125,6 @@ const HomePage = () => {
                   <span key={item} className="text-sm text-white/60">{item}</span>
                 ))}
               </motion.div>
-            </div>
-          </section>
-
-          {/* STATS */}
-          <section className="py-14 bg-card border-b border-border">
-            <div className="container mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-                {stats.map((stat, i) => {
-                  const Icon = stat.icon;
-                  return (
-                    <motion.div
-                      key={i}
-                      initial="hidden"
-                      whileInView="show"
-                      viewport={{ once: true }}
-                      custom={i}
-                      variants={fadeUp}
-                      className="text-center"
-                    >
-                      <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-3">
-                        <Icon className="h-5 w-5 text-primary" />
-                      </div>
-                      <div className="text-2xl font-bold mb-1">{stat.value}</div>
-                      <div className="text-sm text-muted-foreground">{stat.label}</div>
-                    </motion.div>
-                  );
-                })}
-              </div>
             </div>
           </section>
 
@@ -267,95 +226,22 @@ const HomePage = () => {
             </div>
           </section>
 
-          {/* TESTIMONIALS */}
-          <section className="py-24 bg-background">
-            <div className="container mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-              <motion.div
-                initial="hidden"
-                whileInView="show"
-                viewport={{ once: true }}
-                variants={fadeUp}
-                className="text-center mb-16"
-              >
-                <h2 className="text-3xl md:text-4xl font-bold mb-3">{t('testimonialsTitle')}</h2>
-              </motion.div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {testimonials.map((item, i) => (
-                  <motion.div
-                    key={i}
-                    initial="hidden"
-                    whileInView="show"
-                    viewport={{ once: true }}
-                    custom={i}
-                    variants={fadeUp}
-                    className="bg-card border border-border rounded-2xl p-6 flex flex-col gap-4"
-                  >
-                    <div className="flex gap-0.5">
-                      {[...Array(5)].map((_, si) => (
-                        <Star key={si} className="h-4 w-4 fill-amber-400 text-amber-400" />
-                      ))}
-                    </div>
-                    <p className="text-sm text-muted-foreground leading-relaxed flex-1">"{item.text}"</p>
-                    <div>
-                      <div className="font-semibold text-sm">{item.author}</div>
-                      <div className="text-xs text-muted-foreground">{item.role}</div>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          </section>
-
           {/* PRICING PREVIEW */}
           <section className="py-24 bg-gradient-to-b from-muted/30 to-background">
-            <div className="container mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+            <div className="container mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 text-center">
               <motion.div
                 initial="hidden"
                 whileInView="show"
                 viewport={{ once: true }}
                 variants={fadeUp}
-                className="text-center mb-10"
               >
                 <h2 className="text-3xl md:text-4xl font-bold mb-3">{t('pricingTitle')}</h2>
-                <p className="text-lg text-muted-foreground">{t('pricingSubtitle')}</p>
-              </motion.div>
-
-              <motion.div
-                initial="hidden"
-                whileInView="show"
-                viewport={{ once: true }}
-                custom={1}
-                variants={fadeUp}
-                className="bg-card border border-border rounded-2xl p-8 flex flex-col sm:flex-row items-center justify-between gap-6"
-              >
-                <div>
-                  <div className="flex items-center gap-3 mb-2">
-                    <span className="text-2xl font-bold">{t('freePlan')}</span>
-                    <span className="bg-primary/10 text-primary text-xs font-semibold px-2.5 py-1 rounded-full">
-                      {t('freePlanPrice')}
-                    </span>
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    {[t('freeFeature1'), t('freeFeature2'), t('freeFeature3'), t('freeFeature4')].map((f, i) => (
-                      <div key={i} className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <CheckCircle2 className="h-4 w-4 text-primary flex-shrink-0" />
-                        {f}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-3 min-w-[180px] text-center">
-                  <Link to="/generator">
-                    <Button className="w-full gap-2">
-                      {t('ctaButtonPrimary')} <ArrowRight className="h-4 w-4" />
-                    </Button>
-                  </Link>
-                  <Link to="/pricing" className="text-sm text-primary hover:underline">
-                    {t('ctaButtonSecondary')} →
-                  </Link>
-                </div>
+                <p className="text-lg text-muted-foreground mb-8">{t('pricingSubtitle')}</p>
+                <Link to="/pricing">
+                  <Button size="lg" className="gap-2">
+                    {t('ctaButtonSecondary')} <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </Link>
               </motion.div>
             </div>
           </section>
