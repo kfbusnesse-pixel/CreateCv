@@ -171,21 +171,29 @@ const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, t
   };
 
   /* ── Import ── */
+  const toStr = (v) => {
+    if (!v) return '';
+    if (typeof v === 'string') return v;
+    if (Array.isArray(v)) return v.map((item) => (typeof item === 'object' ? Object.values(item).join(' ') : String(item))).join('\n');
+    if (typeof v === 'object') return Object.values(v).join(' ');
+    return String(v);
+  };
+
   const handleDataExtracted = (data) => {
     setFormData((prev) => ({
       ...prev,
-      name: data.name || prev.name,
-      email: data.email || prev.email,
-      phone: data.phone || prev.phone,
-      address: data.address || prev.address,
-      linkedin: data.linkedin || prev.linkedin,
-      jobTitle: data.jobTitle || prev.jobTitle,
-      summary: data.summary || prev.summary,
-      experience: data.experience || prev.experience,
-      education: data.education || prev.education,
-      skills: data.skills || prev.skills,
-      languages: data.languages || prev.languages,
-      certifications: data.certifications || prev.certifications,
+      name: toStr(data.name) || prev.name,
+      email: toStr(data.email) || prev.email,
+      phone: toStr(data.phone) || prev.phone,
+      address: toStr(data.address) || prev.address,
+      linkedin: toStr(data.linkedin) || prev.linkedin,
+      jobTitle: toStr(data.jobTitle) || prev.jobTitle,
+      summary: toStr(data.summary) || prev.summary,
+      experience: toStr(data.experience) || prev.experience,
+      education: toStr(data.education) || prev.education,
+      skills: toStr(data.skills) || prev.skills,
+      languages: toStr(data.languages) || prev.languages,
+      certifications: toStr(data.certifications) || prev.certifications,
     }));
     // Stay in 'update' mode if user is updating; switch to 'manual' for plain import
     setMode((prev) => (prev === 'update' ? 'update' : 'manual'));

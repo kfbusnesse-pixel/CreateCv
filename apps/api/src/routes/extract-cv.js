@@ -150,6 +150,76 @@ function parseExtractedJSON(raw) {
   }
 }
 
+// Convert any AI-returned value to a plain string.
+// The model sometimes returns arrays of objects instead of flat strings.
+function fieldToString(value) {
+  if (!value) return '';
+  if (typeof value === 'string') return value;
+  if (Array.isArray(value)) {
+    return value.map((item) => {
+      if (typeof item === 'string') return item;
+      if (typeof item === 'object' && item !== null) {
+        // Try to build a readable line from common CV object keys
+        const parts = [];
+        const role = item.role || item.title || item.position || item.poste || item.fonction || '';
+        const company = item.company || item.employer || item.entreprise || item.organization || '';
+        const dates = item.dates || item.period || item.duration || item.période || item.date || '';
+        const description = item.description || item.responsibilities || item.achievements ||
+          item.details || item.tâches || item.missions || '';
+        const degree = item.degree || item.diploma || item.diplôme || item.qualification || '';
+        const school = item.school || item.institution || item.university || item.établissement || item.école || '';
+
+        if (role && company) parts.push(`${role} — ${company}`);
+        else if (role) parts.push(role);
+        else if (company) parts.push(company);
+        else if (degree && school) parts.push(`${degree} — ${school}`);
+        else if (degree) parts.push(degree);
+        else if (school) parts.push(school);
+
+        if (dates) parts.push(`(${dates})`);
+
+        if (description) {
+          if (Array.isArray(description)) {
+            parts.push(description.map((d) => `• ${d}`).join('\n'));
+          } else {
+            parts.push(description);
+          }
+        }
+
+        // Fallback: if nothing matched, dump all values
+        if (!parts.length) {
+          return Object.values(item)
+            .map((v) => (Array.isArray(v) ? v.join(', ') : String(v)))
+            .filter(Boolean)
+            .join(' | ');
+        }
+        return parts.join('\n');
+      }
+      return String(item);
+    }).join('\n\n');
+  }
+  if (typeof value === 'object') {
+    return Object.values(value)
+      .map((v) => (Array.isArray(v) ? v.join(', ') : String(v)))
+      .filter(Boolean)
+      .join('\n');
+  }
+  return String(value);
+}
+
+// Ensure all string fields are actual strings (AI may return arrays/objects)
+function sanitizeExtracted(data) {
+  const stringFields = ['name', 'email', 'phone', 'address', 'linkedin', 'jobTitle',
+    'summary', 'experience', 'education', 'skills', 'languages', 'certifications'];
+  const result = { ...data };
+  for (const field of stringFields) {
+    if (result[field] !== undefined) {
+      result[field] = fieldToString(result[field]);
+    }
+  }
+  return result;
+}
+
 extractRouter.post('/', upload.single('cvFile'), async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ success: false, error: 'No file uploaded.' });
@@ -212,7 +282,8 @@ extractRouter.post('/', upload.single('cvFile'), async (req, res) => {
       return res.status(400).json({ success: false, error: 'Unsupported file type.' });
     }
 
-    const data = parseExtractedJSON(rawResult);
+    const raw = parseExtractedJSON(rawResult);
+    const data = sanitizeExtracted(raw);
     logger.info('CV extraction successful:', { name: data.name });
 
     res.json({ success: true, data });
