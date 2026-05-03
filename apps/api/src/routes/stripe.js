@@ -71,6 +71,12 @@ router.post('/checkout', async (req, res) => {
       payment_method_types: ['card'],
       line_items: [{ price: priceId, quantity: 1 }],
       mode: 'payment',
+      // Authorize the card now but don't actually charge until the user
+      // downloads their PDF (capture happens via /api/stripe/capture).
+      payment_intent_data: {
+        capture_method: 'manual',
+        metadata: { templateKey },
+      },
       success_url: `${baseUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}&template=${templateKey}`,
       cancel_url: `${baseUrl}/pricing`,
       metadata: { templateKey },
@@ -87,16 +93,52 @@ router.post('/checkout', async (req, res) => {
 router.get('/checkout/session/:sessionId', async (req, res) => {
   try {
     const stripe = await getUncachableStripeClient();
-    const session = await stripe.checkout.sessions.retrieve(req.params.sessionId);
+    const session = await stripe.checkout.sessions.retrieve(req.params.sessionId, {
+      expand: ['payment_intent'],
+    });
+    const pi = session.payment_intent && typeof session.payment_intent === 'object'
+      ? session.payment_intent
+      : null;
     res.json({
+      // 'paid' = Stripe Checkout completed; with manual capture this means "authorized"
       status: session.payment_status,
       customerEmail: session.customer_details?.email,
       templateKey: session.metadata?.templateKey,
       amountTotal: session.amount_total,
       currency: session.currency,
+      // 'requires_capture' = authorized, awaiting download. 'succeeded' = already captured.
+      paymentIntentStatus: pi?.status || null,
     });
   } catch (error) {
     console.error('Error retrieving session:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Capture the previously-authorized PaymentIntent — called when the user actually downloads.
+router.post('/capture/:sessionId', async (req, res) => {
+  try {
+    const stripe = await getUncachableStripeClient();
+    const session = await stripe.checkout.sessions.retrieve(req.params.sessionId);
+    if (!session.payment_intent) {
+      return res.status(400).json({ error: 'No payment intent for this session' });
+    }
+    const pi = await stripe.paymentIntents.retrieve(session.payment_intent);
+
+    // Idempotent: if already captured, return success
+    if (pi.status === 'succeeded') {
+      return res.json({ status: 'succeeded', alreadyCaptured: true });
+    }
+    if (pi.status !== 'requires_capture') {
+      return res.status(400).json({
+        error: `Cannot capture payment in status: ${pi.status}`,
+      });
+    }
+
+    const captured = await stripe.paymentIntents.capture(session.payment_intent);
+    res.json({ status: captured.status, amount: captured.amount_received });
+  } catch (error) {
+    console.error('Capture error:', error);
     res.status(500).json({ error: error.message });
   }
 });

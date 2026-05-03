@@ -17,6 +17,7 @@ const CVGeneratorPage = () => {
   const [selectedTemplate, setSelectedTemplate] = useState('simple');
   const [photo, setPhoto] = useState(null);
   const [isPaid, setIsPaid] = useState(false);
+  const [paidSessionId, setPaidSessionId] = useState(null);
 
   const formRef = useRef(null);
 
@@ -31,6 +32,7 @@ const CVGeneratorPage = () => {
         setSelectedTemplate(saved.template || 'simple');
         setPhoto(saved.photo || null);
         setIsPaid(true);
+        setPaidSessionId(saved.sessionId || null);
         toast.success('Your paid CV has been restored. You can download it now.');
       }
     } catch {
@@ -145,6 +147,7 @@ const CVGeneratorPage = () => {
                     template={selectedTemplate}
                     photo={photo}
                     isPaid={isPaid}
+                    paidSessionId={paidSessionId}
                     onPay={handlePay}
                     onEdit={cvContent ? handleEdit : null}
                   />

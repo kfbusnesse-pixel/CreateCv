@@ -67,7 +67,7 @@ function injectPhoto(html, photo) {
 }
 
 /* ─── Component ─────────────────────────────────────────────────── */
-const CVPreview = ({ cvContent, isGenerating, template = 'simple', photo = null, isPaid = false, onPay, onEdit }) => {
+const CVPreview = ({ cvContent, isGenerating, template = 'simple', photo = null, isPaid = false, paidSessionId = null, onPay, onEdit }) => {
   const { t } = useLanguage();
   const [isDownloading, setIsDownloading] = useState(false);
 
@@ -107,11 +107,22 @@ const CVPreview = ({ cvContent, isGenerating, template = 'simple', photo = null,
     );
   }
 
-  /* ── Download handler (paid only) */
+  /* ── Download handler (paid only) — captures the Stripe payment first */
   const handleDownload = async () => {
     if (!isPaid) return;
     setIsDownloading(true);
     try {
+      // Capture the previously-authorized payment before delivering the PDF
+      if (paidSessionId) {
+        const capRes = await fetch(`/api/stripe/capture/${paidSessionId}`, { method: 'POST' });
+        const capData = await capRes.json().catch(() => ({}));
+        if (!capRes.ok || (capData.status !== 'succeeded')) {
+          toast.error(capData.error || 'Payment could not be charged. Please contact support.');
+          setIsDownloading(false);
+          return;
+        }
+      }
+
       const element = document.getElementById('cv-content-print');
       await html2pdf().set({
         margin: [0.75, 0.75, 0.75, 0.75],
