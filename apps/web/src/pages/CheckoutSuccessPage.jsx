@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import { motion } from 'framer-motion';
 import { CheckCircle, Download, ArrowRight } from 'lucide-react';
@@ -10,6 +10,7 @@ import Footer from '@/components/Footer.jsx';
 
 const CheckoutSuccessPage = () => {
   const { t } = useLanguage();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const sessionId = searchParams.get('session_id');
   const templateKey = searchParams.get('template');
@@ -26,9 +27,31 @@ const CheckoutSuccessPage = () => {
       .then(data => {
         setSession(data);
         setLoading(false);
+
+        // Promote pending CV to paid CV so the generator can restore it
+        if (data?.status === 'paid') {
+          try {
+            const pending = localStorage.getItem('curriculai_pendingCV');
+            if (pending) {
+              const parsed = JSON.parse(pending);
+              const finalTemplate = data.templateKey || templateKey || parsed.template;
+              localStorage.setItem(
+                'curriculai_paidCV',
+                JSON.stringify({ ...parsed, sessionId, template: finalTemplate })
+              );
+              localStorage.removeItem('curriculai_pendingCV');
+            }
+          } catch {
+            // ignore storage errors
+          }
+        }
       })
       .catch(() => setLoading(false));
-  }, [sessionId]);
+  }, [sessionId, templateKey]);
+
+  const goToCV = () => {
+    navigate('/generator');
+  };
 
   return (
     <>
@@ -70,11 +93,9 @@ const CheckoutSuccessPage = () => {
             )}
 
             <div className="flex flex-col sm:flex-row gap-3 justify-center mt-6">
-              <Link to="/generator">
-                <Button className="gap-2 w-full sm:w-auto">
-                  Create My CV <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
+              <Button onClick={goToCV} className="gap-2 w-full sm:w-auto">
+                <Download className="h-4 w-4" /> Download my CV
+              </Button>
               <Link to="/pricing">
                 <Button variant="outline" className="w-full sm:w-auto">
                   Back to Pricing

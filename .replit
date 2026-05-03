@@ -31,6 +31,10 @@ args = "./node_modules/.bin/concurrently --kill-others --raw \"npm run dev --pre
 waitForPort = 5000
 
 [[ports]]
+localPort = 3001
+externalPort = 3001
+
+[[ports]]
 localPort = 5000
 externalPort = 80
 

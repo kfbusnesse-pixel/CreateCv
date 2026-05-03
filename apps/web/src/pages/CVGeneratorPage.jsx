@@ -1,5 +1,5 @@
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Helmet } from 'react-helmet';
 import { useLanguage } from '@/contexts/LanguageContext.jsx';
 import Header from '@/components/Header.jsx';
@@ -20,6 +20,24 @@ const CVGeneratorPage = () => {
 
   const formRef = useRef(null);
 
+  // Restore a previously paid CV when coming back from Stripe success page
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('curriculai_paidCV');
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (saved?.cvContent) {
+        setCvContent(saved.cvContent);
+        setSelectedTemplate(saved.template || 'simple');
+        setPhoto(saved.photo || null);
+        setIsPaid(true);
+        toast.success('Your paid CV has been restored. You can download it now.');
+      }
+    } catch {
+      // ignore corrupted storage
+    }
+  }, []);
+
   const handleCVGenerated = (content) => {
     setCvContent(content);
     setIsPaid(false);
@@ -38,6 +56,21 @@ const CVGeneratorPage = () => {
 
   const handlePay = async () => {
     try {
+      // Persist current CV so we can restore it after the Stripe redirect
+      try {
+        localStorage.setItem(
+          'curriculai_pendingCV',
+          JSON.stringify({
+            cvContent,
+            template: selectedTemplate,
+            photo,
+            ts: Date.now(),
+          })
+        );
+      } catch {
+        // storage may be unavailable (private mode); checkout can still proceed
+      }
+
       const res = await fetch('/api/stripe/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
