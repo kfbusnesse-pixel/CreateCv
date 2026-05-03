@@ -39,6 +39,7 @@ cvRouter.post('/', async (req, res) => {
     jobTitle, targetCountry, summary,
     experience, skills, education,
     languages, certifications,
+    newActivities,
     language, template,
   } = req.body;
 
@@ -100,6 +101,10 @@ ${education ? `Education: ${education}` : ''}
 ${skills ? `Skills: ${skills}` : ''}
 ${languages ? `Languages: ${languages}` : ''}
 ${certifications ? `Certifications/Permits: ${certifications}` : ''}
+${newActivities ? `
+
+NEW ACTIVITIES TO INTEGRATE (the candidate is updating their existing CV with these recent additions — merge them seamlessly into the most relevant sections such as experience, skills, education, or certifications, placing them chronologically as the most recent items, and rewrite professionally):
+${newActivities}` : ''}
 
 Output language: ${language}
 Template style: ${template}

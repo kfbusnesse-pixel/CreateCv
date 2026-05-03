@@ -107,6 +107,15 @@ const translations = {
     importReset: 'Import another file',
     importOrDivider: 'or start from scratch',
 
+    updateCV: 'Update CV',
+    updateCVDesc: 'Upload your existing CV and just add your latest activities — we\'ll merge them in for you.',
+    updateCVLoaded: 'Existing CV loaded',
+    newActivitiesLabel: 'What\'s new?',
+    newActivitiesPlaceholder: 'Examples:\n• New job: Senior Developer at Acme, Jan 2026 – present, leading a team of 4\n• New skill: AWS certification, Nov 2025\n• New training: Project Management course at XYZ',
+    newActivitiesHint: 'Describe your new experiences, skills, certifications or training. The AI will integrate them into the right sections.',
+    updateCVButton: 'Generate updated CV',
+    updateCVEditAll: 'Edit all fields manually',
+
     templateSimple: 'Simple CV',
     templateSimpleDesc: 'Clear and effective',
     templateSimplePrice: '4.99 €',
@@ -321,6 +330,15 @@ const translations = {
     importError: 'Impossible d\'extraire les informations. Réessayez ou remplissez manuellement.',
     importFillManually: 'Remplir manuellement',
     importReset: 'Importer un autre fichier',
+
+    updateCV: 'Mettre à jour',
+    updateCVDesc: 'Importez votre CV existant et ajoutez simplement vos dernières activités — nous les intégrerons pour vous.',
+    updateCVLoaded: 'CV existant chargé',
+    newActivitiesLabel: 'Quoi de neuf ?',
+    newActivitiesPlaceholder: 'Exemples :\n• Nouveau poste : Développeur Senior chez Acme, janv. 2026 – présent, encadrement d\'une équipe de 4\n• Nouvelle compétence : Certification AWS, nov. 2025\n• Nouvelle formation : Gestion de projet chez XYZ',
+    newActivitiesHint: 'Décrivez vos nouvelles expériences, compétences, certifications ou formations. L\'IA les intégrera dans les bonnes sections.',
+    updateCVButton: 'Générer le CV mis à jour',
+    updateCVEditAll: 'Modifier tous les champs manuellement',
     importOrDivider: 'ou commencer de zéro',
 
     templateSimple: 'CV Simple',
@@ -537,6 +555,15 @@ const translations = {
     importError: 'No se pudo extraer la información. Inténtalo de nuevo o rellena manualmente.',
     importFillManually: 'Rellenar manualmente',
     importReset: 'Importar otro archivo',
+
+    updateCV: 'Actualizar CV',
+    updateCVDesc: 'Sube tu CV existente y añade solo tus últimas actividades — las integraremos por ti.',
+    updateCVLoaded: 'CV existente cargado',
+    newActivitiesLabel: '¿Qué hay de nuevo?',
+    newActivitiesPlaceholder: 'Ejemplos:\n• Nuevo puesto: Desarrollador Senior en Acme, ene. 2026 – presente, liderando un equipo de 4\n• Nueva habilidad: Certificación AWS, nov. 2025\n• Nueva formación: Gestión de proyectos en XYZ',
+    newActivitiesHint: 'Describe tus nuevas experiencias, habilidades, certificaciones o formaciones. La IA las integrará en las secciones correctas.',
+    updateCVButton: 'Generar CV actualizado',
+    updateCVEditAll: 'Editar todos los campos manualmente',
     importOrDivider: 'o empezar desde cero',
 
     templateSimple: 'CV Simple',
@@ -753,6 +780,15 @@ const translations = {
     importError: 'تعذّر استخراج المعلومات. حاول مرة أخرى أو ملأ النموذج يدوياً.',
     importFillManually: 'ملء يدوي',
     importReset: 'استيراد ملف آخر',
+
+    updateCV: 'تحديث السيرة',
+    updateCVDesc: 'ارفع سيرتك الذاتية الحالية وأضف فقط آخر أنشطتك — سنقوم بدمجها من أجلك.',
+    updateCVLoaded: 'تم تحميل السيرة الذاتية الحالية',
+    newActivitiesLabel: 'ما الجديد؟',
+    newActivitiesPlaceholder: 'أمثلة:\n• وظيفة جديدة: مطور أول في Acme، يناير 2026 – حتى الآن، قيادة فريق من 4\n• مهارة جديدة: شهادة AWS، نوفمبر 2025\n• تدريب جديد: إدارة المشاريع في XYZ',
+    newActivitiesHint: 'صف تجاربك ومهاراتك وشهاداتك أو تدريباتك الجديدة. سيقوم الذكاء الاصطناعي بدمجها في الأقسام الصحيحة.',
+    updateCVButton: 'إنشاء السيرة المحدثة',
+    updateCVEditAll: 'تعديل جميع الحقول يدوياً',
     importOrDivider: 'أو ابدأ من الصفر',
 
     templateSimple: 'سيرة بسيطة',

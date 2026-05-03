@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertCircle, Sparkles, Camera, ChevronDown, FileUp, PenLine, Trash2, Search, X } from 'lucide-react';
+import { AlertCircle, Sparkles, Camera, ChevronDown, FileUp, PenLine, RefreshCw, Trash2, Search, X } from 'lucide-react';
 import { toast } from 'sonner';
 import CVImport from '@/components/CVImport.jsx';
 import apiServerClient from '@/lib/apiServerClient.js';
@@ -134,6 +134,7 @@ const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, t
     name: '', email: '', phone: '', address: '', linkedin: '',
     jobTitle: '', targetCountry: 'Switzerland', summary: '',
     experience: '', education: '', skills: '', languages: '', certifications: '',
+    newActivities: '',
   };
 
   const [formData, setFormData] = useState(emptyForm);
@@ -186,7 +187,8 @@ const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, t
       languages: data.languages || prev.languages,
       certifications: data.certifications || prev.certifications,
     }));
-    setMode('manual');
+    // Stay in 'update' mode if user is updating; switch to 'manual' for plain import
+    setMode((prev) => (prev === 'update' ? 'update' : 'manual'));
     toast.success(t('importSuccess'));
   };
 
@@ -273,7 +275,7 @@ const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, t
         <button
           type="button"
           onClick={() => setMode('import')}
-          className={`flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-medium transition-colors ${
+          className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs sm:text-sm font-medium transition-colors ${
             mode === 'import' ? 'bg-primary text-primary-foreground' : 'bg-background text-muted-foreground hover:bg-muted'
           }`}
         >
@@ -282,8 +284,18 @@ const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, t
         </button>
         <button
           type="button"
+          onClick={() => setMode('update')}
+          className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs sm:text-sm font-medium transition-colors border-l border-border ${
+            mode === 'update' ? 'bg-primary text-primary-foreground' : 'bg-background text-muted-foreground hover:bg-muted'
+          }`}
+        >
+          <RefreshCw className="h-4 w-4" />
+          {t('updateCV')}
+        </button>
+        <button
+          type="button"
           onClick={() => setMode('manual')}
-          className={`flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-medium transition-colors border-l border-border ${
+          className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs sm:text-sm font-medium transition-colors border-l border-border ${
             mode === 'manual' ? 'bg-primary text-primary-foreground' : 'bg-background text-muted-foreground hover:bg-muted'
           }`}
         >
@@ -303,6 +315,78 @@ const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, t
             </button>
           </p>
         </>
+      )}
+
+      {/* Update panel — import existing CV then add new activities */}
+      {mode === 'update' && (
+        <div className="space-y-4">
+          <div className="rounded-xl border border-primary/20 bg-primary/5 p-3">
+            <p className="text-xs text-foreground/80">
+              <RefreshCw className="inline h-3 w-3 mr-1 -mt-0.5" />
+              {t('updateCVDesc')}
+            </p>
+          </div>
+
+          {!formData.name ? (
+            <CVImport onDataExtracted={handleDataExtracted} onSkip={() => setMode('manual')} />
+          ) : (
+            <>
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 flex items-start gap-2">
+                <div className="flex-1 text-xs text-emerald-800">
+                  <p className="font-medium">{t('updateCVLoaded')}</p>
+                  <p className="text-emerald-700 mt-0.5">{formData.name} — {formData.jobTitle}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { setFormData(emptyForm); setPhotoPreview(null); if (onPhotoChange) onPhotoChange(null); }}
+                  className="text-xs text-emerald-700 underline hover:no-underline"
+                >
+                  {t('importReset')}
+                </button>
+              </div>
+
+              <div className="space-y-1">
+                <Label htmlFor="newActivities" className="font-semibold">
+                  {t('newActivitiesLabel')}
+                </Label>
+                <Textarea
+                  id="newActivities"
+                  name="newActivities"
+                  value={formData.newActivities}
+                  onChange={handleChange}
+                  placeholder={t('newActivitiesPlaceholder')}
+                  disabled={isGenerating}
+                  rows={6}
+                  className="resize-none"
+                />
+                <p className="text-xs text-muted-foreground">{t('newActivitiesHint')}</p>
+              </div>
+
+              <Button type="submit" disabled={isGenerating} className="w-full gap-2 active:scale-[0.98] transition-all" size="lg">
+                {isGenerating ? (
+                  <>
+                    <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                    </svg>
+                    {t('generating')}
+                  </>
+                ) : (
+                  <>
+                    <RefreshCw className="h-4 w-4" />
+                    {t('updateCVButton')}
+                  </>
+                )}
+              </Button>
+
+              <p className="text-center text-xs text-muted-foreground">
+                <button type="button" onClick={() => setMode('manual')} className="text-primary underline underline-offset-2 hover:no-underline">
+                  {t('updateCVEditAll')}
+                </button>
+              </p>
+            </>
+          )}
+        </div>
       )}
 
       {/* Manual form */}
