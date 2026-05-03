@@ -45,4 +45,4 @@ externalPort = 3000
 [deployment]
 deploymentTarget = "autoscale"
 run = ["node", "apps/api/src/main.js"]
-build = ["npm", "run", "build", "--prefix", "apps/web"]
+build = ["bash", "-c", "npm run build --prefix apps/web"]
