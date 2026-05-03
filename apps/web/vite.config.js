@@ -307,6 +307,10 @@ export default defineConfig({
                                 changeOrigin: true,
                                 rewrite: (path) => path.replace(/^\/hcgi\/api/, '/api'),
                         },
+                        '/api': {
+                                target: 'http://localhost:3001',
+                                changeOrigin: true,
+                        },
                 },
                 fs: {
                         strict: true,
