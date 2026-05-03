@@ -6,6 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Download, FileText, ShieldCheck, CreditCard, Pencil, CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
 import html2pdf from 'html2pdf.js';
+import DOMPurify from 'dompurify';
 
 /* ─── Template styles ──────────────────────────────────────────── */
 const templateStyles = {
@@ -91,7 +92,14 @@ const CVPreview = ({ cvContent, isGenerating, template = 'simple', photo = null,
   const { t } = useLanguage();
   const [isDownloading, setIsDownloading] = useState(false);
 
-  const renderedContent = cvContent ? injectPhoto(cvContent, photo, template) : '';
+  // Sanitize the LLM-generated HTML to prevent any XSS from prompt-injection.
+  const renderedContent = cvContent
+    ? DOMPurify.sanitize(injectPhoto(cvContent, photo, template), {
+        ALLOWED_TAGS: ['div', 'h1', 'h2', 'h3', 'h4', 'p', 'ul', 'ol', 'li', 'strong', 'em', 'br', 'span', 'img', 'a'],
+        ALLOWED_ATTR: ['class', 'src', 'alt', 'href'],
+        ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto|tel|data:image\/(?:png|jpe?g|gif|webp|svg\+xml));?)/i,
+      })
+    : '';
   const style = templateStyles[template] || templateStyles.simple;
 
   /* ── Loading */
@@ -127,22 +135,11 @@ const CVPreview = ({ cvContent, isGenerating, template = 'simple', photo = null,
     );
   }
 
-  /* ── Download handler (paid only) — captures the Stripe payment first */
+  /* ── Download handler (paid only) — payment is already captured automatically */
   const handleDownload = async () => {
     if (!isPaid) return;
     setIsDownloading(true);
     try {
-      // Capture the previously-authorized payment before delivering the PDF
-      if (paidSessionId) {
-        const capRes = await fetch(`/api/stripe/capture/${paidSessionId}`, { method: 'POST' });
-        const capData = await capRes.json().catch(() => ({}));
-        if (!capRes.ok || (capData.status !== 'succeeded')) {
-          toast.error(capData.error || 'Payment could not be charged. Please contact support.');
-          setIsDownloading(false);
-          return;
-        }
-      }
-
       const element = document.getElementById('cv-content-print');
       await html2pdf().set({
         margin: [0.75, 0.75, 0.75, 0.75],
@@ -234,9 +231,9 @@ const CVPreview = ({ cvContent, isGenerating, template = 'simple', photo = null,
       <div
         id="cv-content-print"
         className="bg-white text-gray-900 p-8 rounded-xl shadow-sm border min-h-[600px] overflow-hidden"
-        style={{ userSelect: 'none', WebkitUserSelect: 'none', MozUserSelect: 'none', msUserSelect: 'none' }}
-        onCopy={(e) => e.preventDefault()}
-        onCut={(e) => e.preventDefault()}
+        style={!isPaid ? { userSelect: 'none', WebkitUserSelect: 'none', MozUserSelect: 'none', msUserSelect: 'none' } : undefined}
+        onCopy={(e) => !isPaid && e.preventDefault()}
+        onCut={(e) => !isPaid && e.preventDefault()}
         onContextMenu={(e) => !isPaid && e.preventDefault()}
       >
         <style>{style}</style>

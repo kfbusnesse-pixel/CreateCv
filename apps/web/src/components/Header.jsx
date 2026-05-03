@@ -83,6 +83,8 @@ const Header = () => {
               className="md:hidden p-2 rounded-md text-foreground hover:bg-muted transition-colors"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Toggle menu"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -91,7 +93,7 @@ const Header = () => {
       </div>
 
       {mobileMenuOpen && (
-        <div className="md:hidden border-t bg-background/95 backdrop-blur">
+        <div id="mobile-nav" className="md:hidden border-t bg-background/95 backdrop-blur">
           <nav className="container mx-auto max-w-7xl px-4 py-3 flex flex-col gap-1">
             {navLinks.map((link) => (
               <Link

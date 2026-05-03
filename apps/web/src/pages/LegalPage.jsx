@@ -22,10 +22,20 @@ const LegalPage = () => {
               <div className="prose prose-neutral max-w-none text-muted-foreground leading-relaxed space-y-4">
                 <p>{t('legalBody')}</p>
                 <h2 className="text-xl font-semibold text-foreground mt-8 mb-2">Éditeur du site</h2>
-                <p>CurriculAI est un service en ligne édité à titre commercial.</p>
-                <p><strong>Email :</strong> legal@cvgeneratorai.com</p>
+                <p>
+                  <strong>Raison sociale :</strong> [À compléter — votre nom ou celui de la société]<br />
+                  <strong>Forme juridique :</strong> [Auto-entrepreneur / SASU / SARL — à compléter]<br />
+                  <strong>Adresse du siège :</strong> [À compléter]<br />
+                  <strong>SIRET :</strong> [À compléter — obligatoire en France]<br />
+                  <strong>Numéro TVA intracommunautaire :</strong> [Si applicable]<br />
+                  <strong>Directeur de la publication :</strong> [À compléter]<br />
+                  <strong>Email :</strong> legal@cvgeneratorai.com
+                </p>
                 <h2 className="text-xl font-semibold text-foreground mt-8 mb-2">Hébergement</h2>
-                <p>Ce site est hébergé par Replit, Inc. — 251 Little Falls Drive, Wilmington, Delaware 19808, États-Unis.</p>
+                <p>
+                  Ce site est hébergé par <strong>Replit, Inc.</strong> — 251 Little Falls Drive, Wilmington,
+                  Delaware 19808, États-Unis. Site web : <a href="https://replit.com" className="text-primary hover:underline">replit.com</a>.
+                </p>
                 <h2 className="text-xl font-semibold text-foreground mt-8 mb-2">Propriété intellectuelle</h2>
                 <p>L'ensemble du contenu de ce site (textes, images, code) est protégé par le droit d'auteur. Toute reproduction sans autorisation est interdite.</p>
                 <h2 className="text-xl font-semibold text-foreground mt-8 mb-2">Données personnelles</h2>

@@ -71,10 +71,10 @@ router.post('/checkout', async (req, res) => {
       payment_method_types: ['card'],
       line_items: [{ price: priceId, quantity: 1 }],
       mode: 'payment',
-      // Authorize the card now but don't actually charge until the user
-      // downloads their PDF (capture happens via /api/stripe/capture).
+      // Automatic capture: the card is charged immediately on checkout success.
+      // This guarantees revenue (no risk of an authorized-but-uncaptured payment
+      // expiring after 7 days if the user never clicks download).
       payment_intent_data: {
-        capture_method: 'manual',
         metadata: { templateKey },
       },
       success_url: `${baseUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}&template=${templateKey}`,
