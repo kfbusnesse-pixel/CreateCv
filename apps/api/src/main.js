@@ -20,6 +20,7 @@ import { BodyLimit } from './constants/common.js';
 import { WebhookHandlers } from './webhookHandlers.js';
 import { getStripeSync } from './stripeClient.js';
 import { runMigrations } from 'stripe-replit-sync';
+import { initAppSchema } from './db.js';
 
 const app = express();
 const isProd = process.env.NODE_ENV === 'production';
@@ -129,6 +130,7 @@ async function initStripe() {
 }
 
 await initStripe();
+try { await initAppSchema(); } catch (err) { logger.error('App schema init failed:', err.message); }
 
 app.listen(port, '0.0.0.0', () => {
         logger.info(`🚀 CurriculAI server running on port ${port}`);

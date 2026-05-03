@@ -44,6 +44,7 @@ const Footer = () => {
               <Link to="/generator" className="text-sm text-muted-foreground hover:text-primary transition-all duration-200">{t('generator')}</Link>
               <Link to="/pricing" className="text-sm text-muted-foreground hover:text-primary transition-all duration-200">{t('pricing')}</Link>
               <Link to="/about" className="text-sm text-muted-foreground hover:text-primary transition-all duration-200">{t('about')}</Link>
+              <Link to="/contact" className="text-sm text-muted-foreground hover:text-primary transition-all duration-200">{t('contact')}</Link>
             </div>
           </div>
 

@@ -31,6 +31,7 @@ const Header = () => {
     { to: '/', label: t('home') },
     { to: '/generator', label: t('generator') },
     { to: '/pricing', label: t('pricing') },
+    { to: '/contact', label: t('contact') },
   ];
 
   return (

@@ -14,6 +14,7 @@ import SignInPage from '@/pages/SignInPage.jsx';
 import PricingPage from '@/pages/PricingPage.jsx';
 import LegalPage from '@/pages/LegalPage.jsx';
 import CheckoutSuccessPage from '@/pages/CheckoutSuccessPage.jsx';
+import ContactPage from '@/pages/ContactPage.jsx';
 
 function App() {
   return (
@@ -30,6 +31,7 @@ function App() {
           <Route path="/legal" element={<LegalPage />} />
           <Route path="/signin" element={<SignInPage />} />
           <Route path="/checkout/success" element={<CheckoutSuccessPage />} />
+          <Route path="/contact" element={<ContactPage />} />
         </Routes>
         <Toaster position="top-center" richColors />
         <CookieConsent />

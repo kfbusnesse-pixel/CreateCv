@@ -12,6 +12,7 @@ import { useLanguage } from '@/contexts/LanguageContext.jsx';
 import { Button } from '@/components/ui/button';
 import Header from '@/components/Header.jsx';
 import Footer from '@/components/Footer.jsx';
+import ReviewsSection from '@/components/ReviewsSection.jsx';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
@@ -358,6 +359,9 @@ const HomePage = () => {
               </motion.div>
             </div>
           </section>
+
+          {/* AVIS CLIENTS */}
+          <ReviewsSection />
 
           {/* CTA FINAL */}
           <section className="py-24 bg-primary text-primary-foreground">
