@@ -183,11 +183,14 @@ Important: Make this CV stand out. Rewrite all descriptions professionally. Add 
       throw new Error('Empty response from OpenAI');
     }
 
-    // Strip any markdown code fences that GPT-4o sometimes wraps the HTML in
+    // Strip any markdown code fences that GPT-4o sometimes wraps the HTML in.
+    // Handle variations: ```html, ``` html, ```HTML, with or without newlines/spaces.
     generatedCVText = generatedCVText
       .trim()
-      .replace(/^```(?:html|HTML)?\s*\n?/i, '')
-      .replace(/\n?```\s*$/i, '')
+      // Remove opening fence (e.g. ```html or just ```)
+      .replace(/^```[\w]*\s*/i, '')
+      // Remove closing fence
+      .replace(/\s*```\s*$/i, '')
       .trim();
 
     logger.info('CV generated successfully for:', name);

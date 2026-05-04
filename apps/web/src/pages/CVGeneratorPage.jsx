@@ -44,7 +44,13 @@ const CVGeneratorPage = () => {
   }, []);
 
   const handleCVGenerated = (content) => {
-    setCvContent(content);
+    // Strip any markdown code fences the model may have included despite instructions
+    const clean = content
+      .trim()
+      .replace(/^```[\w]*\s*/i, '')
+      .replace(/\s*```\s*$/i, '')
+      .trim();
+    setCvContent(clean);
     setIsPaid(DEV_BYPASS_PAYMENT);
     // Scroll to preview on mobile after generation
     if (window.innerWidth < 1024) {
