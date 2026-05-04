@@ -37,6 +37,9 @@ const CVGeneratorPage = () => {
           .replace(/^```[\w]*\s*/i, '')
           .replace(/\s*```\s*$/i, '')
           .trim();
+        // Delete immediately — this entry is a one-time bridge from Stripe back
+        // to the generator. Keeping it would let users bypass payment on future visits.
+        localStorage.removeItem('curriculai_paidCV');
         setCvContent(clean);
         setSelectedTemplate(saved.template || 'simple');
         setPhoto(saved.photo || null);
