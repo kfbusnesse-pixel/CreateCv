@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="80" y="80" width="120" height="120" rx="28" fill="rgba(255,255,255,0.15)"/>
+  <text x="140" y="148" text-anchor="middle" dominant-baseline="middle"
+        font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="72" fill="#ffffff">C</text>
+  <text x="80" y="320" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="84" fill="#ffffff">CurriculAI</text>
+  <text x="80" y="400" font-family="Inter, system-ui, sans-serif" font-weight="500" font-size="40" fill="rgba(255,255,255,0.92)">Générateur de CV professionnel par IA</text>
+  <text x="80" y="480" font-family="Inter, system-ui, sans-serif" font-weight="400" font-size="28" fill="rgba(255,255,255,0.78)">4 modèles · 4 langues · Optimisé ATS</text>
+</svg>

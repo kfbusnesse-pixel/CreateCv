@@ -1,6 +1,7 @@
 ## Pages
 - [- CurriculAI`}](/about): No description available
 - [- CurriculAI`}](/cvgenerator): Générez votre CV professionnel avec l
+- [- CurriculAI`}](/contact): No description available
 - [- CurriculAI`}](/legal): No description available
 - [- CurriculAI`}](/pricing): Simple one-time pricing for CurriculAI. Pay once, download your professional CV.
 - [- CurriculAI`}](/privacy): No description available
