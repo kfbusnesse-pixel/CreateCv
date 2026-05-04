@@ -20,11 +20,14 @@ async function pdfBufferToPngs(buffer, maxPages = 2) {
   await fs.writeFile(inFile, buffer);
   try {
     await new Promise((resolve, reject) => {
-      const p = spawn('pdftoppm', ['-png', '-r', '150', '-l', String(maxPages), inFile, outPrefix]);
+      // 120 DPI keeps images small enough for OpenAI while remaining readable
+      const p = spawn('pdftoppm', ['-png', '-r', '120', '-l', String(maxPages), inFile, outPrefix]);
       let stderr = '';
       p.stderr.on('data', (d) => { stderr += d.toString(); });
       p.on('error', reject);
       p.on('close', (code) => code === 0 ? resolve() : reject(new Error(`pdftoppm exited ${code}: ${stderr}`)));
+      // Kill if it hangs for more than 20 s
+      setTimeout(() => { try { p.kill(); } catch {} reject(new Error('pdftoppm timed out')); }, 20000);
     });
     const files = (await fs.readdir(tmpDir))
       .filter((f) => f.startsWith('page') && f.endsWith('.png'))
@@ -242,21 +245,29 @@ extractRouter.post('/', upload.single('cvFile'), async (req, res) => {
       rawResult = await extractWithVision(openai, [{ base64, mimeType: mimetype }]);
 
     } else if (mimetype === 'application/pdf') {
-      // PDF text extraction then GPT — falls back to vision OCR for image-only PDFs
+      // Strategy:
+      // 1. Try pdf-parse text extraction (works for most standard PDFs)
+      // 2. If text is too short, try vision OCR via pdftoppm (for scanned / html2pdf PDFs)
+      // 3. If vision fails but we have ANY text, use it as last resort
+      // 4. Only fail if all three approaches yield nothing usable
+
       let text = '';
       try {
         const pdfData = await pdfParse(buffer);
         text = (pdfData.text || '').trim();
+        logger.info('pdf-parse extracted text length:', text.length);
       } catch (e) {
         logger.warn('pdf-parse failed, will try vision fallback:', e.message);
       }
 
-      if (text && text.length >= 20) {
+      // Use text directly if it has enough meaningful content
+      if (text.length >= 10) {
+        logger.info('Using text extraction path');
         rawResult = await extractWithText(openai, text);
       } else {
-        // No extractable text (scanned PDF or PDF generated as a raster image,
-        // e.g. by html2pdf.js). Render pages to PNG and use GPT-4o vision.
-        logger.info('PDF has no extractable text — falling back to vision OCR');
+        // Not enough text — try vision OCR (scanned PDF or html2pdf raster)
+        logger.info('PDF text too short, falling back to vision OCR');
+        let visionSucceeded = false;
         try {
           const pageImages = await pdfBufferToPngs(buffer, 2);
           if (!pageImages.length) throw new Error('No pages rendered');
@@ -265,12 +276,23 @@ extractRouter.post('/', upload.single('cvFile'), async (req, res) => {
             mimeType: 'image/png',
           }));
           rawResult = await extractWithVision(openai, visionImages);
+          visionSucceeded = true;
+          logger.info('Vision OCR succeeded');
         } catch (e) {
-          logger.error('PDF vision OCR fallback failed:', e);
-          return res.status(422).json({
-            success: false,
-            error: 'Impossible de lire ce PDF. Essayez de prendre une capture d\'écran (PNG/JPG) de votre CV et réimportez-la.',
-          });
+          logger.error('Vision OCR failed:', e.message);
+        }
+
+        // Last resort: if vision failed but we have some text, try with it anyway
+        if (!visionSucceeded) {
+          if (text.length > 0) {
+            logger.info('Vision failed, using partial text as last resort (length:', text.length, ')');
+            rawResult = await extractWithText(openai, text);
+          } else {
+            return res.status(422).json({
+              success: false,
+              error: 'Ce PDF ne contient pas de texte lisible. Essayez de l\'exporter depuis votre logiciel en PDF standard, ou importez une capture d\'écran (PNG/JPG).',
+            });
+          }
         }
       }
 
