@@ -99,6 +99,7 @@ const translations = {
     importRestoreDesc: 'Your last CV data was saved on',
     importRestoreBtn: 'Restore',
     importRestoreSuccess: 'Your last CV data has been restored!',
+    paidCVRestored: 'Your CV has been restored. You can download it now.',
 
     updateCV: 'Update CV',
     updateCVDesc: 'Upload your existing CV and just add your latest activities — we\'ll merge them in for you.',
@@ -347,6 +348,7 @@ const translations = {
     importRestoreDesc: 'Vos dernières données ont été sauvegardées le',
     importRestoreBtn: 'Restaurer',
     importRestoreSuccess: 'Vos données ont été restaurées !',
+    paidCVRestored: 'Votre CV a été restauré. Vous pouvez le télécharger maintenant.',
 
     updateCV: 'Mettre à jour',
     updateCVDesc: 'Importez votre CV existant et ajoutez simplement vos dernières activités — nous les intégrerons pour vous.',
@@ -596,6 +598,7 @@ const translations = {
     importRestoreDesc: 'Tus últimos datos fueron guardados el',
     importRestoreBtn: 'Restaurar',
     importRestoreSuccess: '¡Tus datos han sido restaurados!',
+    paidCVRestored: 'Tu CV ha sido restaurado. Puedes descargarlo ahora.',
 
     updateCV: 'Actualizar CV',
     updateCVDesc: 'Sube tu CV existente y añade solo tus últimas actividades — las integraremos por ti.',
@@ -845,6 +848,7 @@ const translations = {
     importRestoreDesc: 'تم حفظ بياناتك في',
     importRestoreBtn: 'استعادة',
     importRestoreSuccess: 'تم استعادة بياناتك!',
+    paidCVRestored: 'تم استعادة سيرتك الذاتية. يمكنك تنزيلها الآن.',
 
     updateCV: 'تحديث السيرة',
     updateCVDesc: 'ارفع سيرتك الذاتية الحالية وأضف فقط آخر أنشطتك — سنقوم بدمجها من أجلك.',

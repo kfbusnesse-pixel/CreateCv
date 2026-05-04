@@ -31,12 +31,18 @@ const CVGeneratorPage = () => {
       if (!raw) return;
       const saved = JSON.parse(raw);
       if (saved?.cvContent) {
-        setCvContent(saved.cvContent);
+        // Strip any markdown fences that may have been saved before the fix
+        const clean = saved.cvContent
+          .trim()
+          .replace(/^```[\w]*\s*/i, '')
+          .replace(/\s*```\s*$/i, '')
+          .trim();
+        setCvContent(clean);
         setSelectedTemplate(saved.template || 'simple');
         setPhoto(saved.photo || null);
         setIsPaid(true);
         setPaidSessionId(saved.sessionId || null);
-        toast.success('Your paid CV has been restored. You can download it now.');
+        toast.success(t('paidCVRestored'));
       }
     } catch {
       // ignore corrupted storage
