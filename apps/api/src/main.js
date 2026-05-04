@@ -49,6 +49,10 @@ process.on('SIGTERM', async () => {
 
 app.use(helmet({
         contentSecurityPolicy: false,
+        // Allow framing by external tools (e.g. Facebook Event Configuration Tool)
+        frameguard: false,
+        crossOriginEmbedderPolicy: false,
+        crossOriginOpenerPolicy: false,
 }));
 app.use(cors({
         origin: process.env.CORS_ORIGIN || '*',
