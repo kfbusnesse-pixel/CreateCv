@@ -10,9 +10,38 @@ const require = createRequire(import.meta.url);
 const pdfParse = require('pdf-parse');
 import logger from '../utils/logger.js';
 
-// Convert a PDF buffer to an array of PNG page images using poppler's pdftoppm.
-// Used as a fallback when a PDF has no extractable text (image-only / scanned PDFs,
-// including PDFs produced by html2pdf.js which embed the page as a raster image).
+// Extract embedded JPEG images directly from a PDF buffer — no external tool required.
+// html2pdf.js embeds the rendered canvas as a JPEG XObject inside the PDF.
+// We scan the raw bytes for JPEG SOI (FF D8 FF) … EOI (FF D9) markers.
+function extractJpegsFromPdfBuffer(buffer) {
+  const jpegs = [];
+  let i = 0;
+  while (i < buffer.length - 2) {
+    if (buffer[i] === 0xFF && buffer[i + 1] === 0xD8 && buffer[i + 2] === 0xFF) {
+      // Found JPEG SOI — scan forward for EOI (FF D9)
+      let j = i + 2;
+      while (j < buffer.length - 1) {
+        if (buffer[j] === 0xFF && buffer[j + 1] === 0xD9) {
+          const jpeg = buffer.slice(i, j + 2);
+          // Only keep images that are at least 20 KB (avoids tiny thumbnails/previews)
+          if (jpeg.length >= 20 * 1024) {
+            jpegs.push(jpeg);
+          }
+          i = j + 2;
+          break;
+        }
+        j++;
+      }
+      if (j >= buffer.length - 1) break;
+    } else {
+      i++;
+    }
+  }
+  return jpegs;
+}
+
+// Convert a PDF buffer to PNG page images using poppler's pdftoppm (fallback for
+// scanned PDFs on environments where pdftoppm is in PATH).
 async function pdfBufferToPngs(buffer, maxPages = 2) {
   const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'cvpdf-'));
   const inFile = path.join(tmpDir, 'in.pdf');
@@ -20,13 +49,11 @@ async function pdfBufferToPngs(buffer, maxPages = 2) {
   await fs.writeFile(inFile, buffer);
   try {
     await new Promise((resolve, reject) => {
-      // 120 DPI keeps images small enough for OpenAI while remaining readable
       const p = spawn('pdftoppm', ['-png', '-r', '120', '-l', String(maxPages), inFile, outPrefix]);
       let stderr = '';
       p.stderr.on('data', (d) => { stderr += d.toString(); });
       p.on('error', reject);
       p.on('close', (code) => code === 0 ? resolve() : reject(new Error(`pdftoppm exited ${code}: ${stderr}`)));
-      // Kill if it hangs for more than 20 s
       setTimeout(() => { try { p.kill(); } catch {} reject(new Error('pdftoppm timed out')); }, 20000);
     });
     const files = (await fs.readdir(tmpDir))
@@ -265,32 +292,53 @@ extractRouter.post('/', upload.single('cvFile'), async (req, res) => {
         logger.info('Using text extraction path');
         rawResult = await extractWithText(openai, text);
       } else {
-        // Not enough text — try vision OCR (scanned PDF or html2pdf raster)
-        logger.info('PDF text too short, falling back to vision OCR');
+        // Not enough text — try vision OCR
+        logger.info('PDF text too short, trying vision OCR');
         let visionSucceeded = false;
+
+        // --- Path A: extract embedded JPEGs directly (works for html2pdf.js PDFs, no external tool needed) ---
         try {
-          const pageImages = await pdfBufferToPngs(buffer, 2);
-          if (!pageImages.length) throw new Error('No pages rendered');
-          const visionImages = pageImages.map((buf) => ({
-            base64: buf.toString('base64'),
-            mimeType: 'image/png',
-          }));
-          rawResult = await extractWithVision(openai, visionImages);
-          visionSucceeded = true;
-          logger.info('Vision OCR succeeded');
+          const jpegs = extractJpegsFromPdfBuffer(buffer);
+          if (jpegs.length > 0) {
+            logger.info(`Found ${jpegs.length} embedded JPEG(s) in PDF — using direct extraction`);
+            const visionImages = jpegs.slice(0, 2).map((buf) => ({
+              base64: buf.toString('base64'),
+              mimeType: 'image/jpeg',
+            }));
+            rawResult = await extractWithVision(openai, visionImages);
+            visionSucceeded = true;
+            logger.info('Direct JPEG extraction + vision succeeded');
+          }
         } catch (e) {
-          logger.error('Vision OCR failed:', e.message);
+          logger.warn('Direct JPEG extraction failed:', e.message);
         }
 
-        // Last resort: if vision failed but we have some text, try with it anyway
+        // --- Path B: pdftoppm (for scanned PDFs, only where pdftoppm is available) ---
+        if (!visionSucceeded) {
+          try {
+            const pageImages = await pdfBufferToPngs(buffer, 2);
+            if (!pageImages.length) throw new Error('No pages rendered');
+            const visionImages = pageImages.map((buf) => ({
+              base64: buf.toString('base64'),
+              mimeType: 'image/png',
+            }));
+            rawResult = await extractWithVision(openai, visionImages);
+            visionSucceeded = true;
+            logger.info('pdftoppm vision OCR succeeded');
+          } catch (e) {
+            logger.warn('pdftoppm vision OCR failed:', e.message);
+          }
+        }
+
+        // --- Path C: partial text fallback ---
         if (!visionSucceeded) {
           if (text.length > 0) {
-            logger.info('Vision failed, using partial text as last resort (length:', text.length, ')');
+            logger.info('All vision paths failed — using partial text as last resort');
             rawResult = await extractWithText(openai, text);
           } else {
             return res.status(422).json({
               success: false,
-              error: 'Ce PDF ne contient pas de texte lisible. Essayez de l\'exporter depuis votre logiciel en PDF standard, ou importez une capture d\'écran (PNG/JPG).',
+              error: 'Impossible d\'extraire ce PDF. Essayez d\'importer une capture d\'écran (PNG/JPG) de votre CV.',
             });
           }
         }

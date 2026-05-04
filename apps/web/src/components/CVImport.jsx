@@ -1,7 +1,7 @@
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext.jsx';
-import { FileText, Upload, CheckCircle2, AlertCircle, RefreshCw, X } from 'lucide-react';
+import { FileText, Upload, CheckCircle2, AlertCircle, RefreshCw, X, RotateCcw, Clock } from 'lucide-react';
 import { toast } from 'sonner';
 import apiServerClient from '@/lib/apiServerClient.js';
 
@@ -13,7 +13,27 @@ const CVImport = ({ onDataExtracted, onSkip }) => {
   const [status, setStatus] = useState('idle'); // idle | extracting | success | error
   const [errorMsg, setErrorMsg] = useState('');
   const [fileName, setFileName] = useState('');
+  const [savedData, setSavedData] = useState(null);
   const fileRef = useRef(null);
+
+  // Check localStorage for previously saved form data
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('curriculai_lastFormData');
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed?.name && parsed?.savedAt) {
+        setSavedData(parsed);
+      }
+    } catch {}
+  }, []);
+
+  const handleRestore = () => {
+    if (!savedData) return;
+    const { savedAt, ...formFields } = savedData;
+    onDataExtracted(formFields);
+    toast.success(t('importRestoreSuccess'));
+  };
 
   const processFile = async (file) => {
     if (!file) return;
@@ -74,6 +94,10 @@ const CVImport = ({ onDataExtracted, onSkip }) => {
     if (fileRef.current) fileRef.current.value = '';
   };
 
+  const savedDate = savedData?.savedAt
+    ? new Date(savedData.savedAt).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' })
+    : '';
+
   return (
     <div className="space-y-3">
       {/* Header */}
@@ -93,6 +117,29 @@ const CVImport = ({ onDataExtracted, onSkip }) => {
           </button>
         )}
       </div>
+
+      {/* ── Restore last CV banner ── */}
+      {savedData && status === 'idle' && (
+        <div className="flex items-center gap-3 p-3 rounded-xl border border-violet-200 bg-violet-50">
+          <div className="w-8 h-8 rounded-full bg-violet-100 flex items-center justify-center flex-shrink-0">
+            <RotateCcw className="h-4 w-4 text-violet-600" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-violet-900">{t('importRestoreTitle')}</p>
+            <p className="text-xs text-violet-600 flex items-center gap-1 mt-0.5">
+              <Clock className="h-3 w-3" />
+              {savedData.name} · {t('importRestoreDesc')} {savedDate}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleRestore}
+            className="flex-shrink-0 text-xs font-semibold bg-violet-600 hover:bg-violet-700 text-white px-3 py-1.5 rounded-lg transition-colors"
+          >
+            {t('importRestoreBtn')}
+          </button>
+        </div>
+      )}
 
       {/* Idle state — drop zone */}
       {status === 'idle' && (
@@ -121,7 +168,6 @@ const CVImport = ({ onDataExtracted, onSkip }) => {
             <p className="text-xs text-muted-foreground mt-1">{t('importFormats')}</p>
           </div>
 
-          {/* Supported format badges */}
           <div className="flex gap-1.5 flex-wrap justify-center">
             {['PDF', 'JPG', 'PNG', 'TXT'].map((fmt) => (
               <span key={fmt} className="text-[10px] font-semibold px-2 py-0.5 bg-muted rounded-full text-muted-foreground">
@@ -167,19 +213,32 @@ const CVImport = ({ onDataExtracted, onSkip }) => {
 
       {/* Error state */}
       {status === 'error' && (
-        <div className="flex items-start gap-3 p-4 rounded-xl border border-destructive/20 bg-destructive/5">
-          <AlertCircle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-destructive">{errorMsg || t('importError')}</p>
+        <div className="flex flex-col gap-3 p-4 rounded-xl border border-destructive/20 bg-destructive/5">
+          <div className="flex items-start gap-3">
+            <AlertCircle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-destructive">{errorMsg || t('importError')}</p>
+            </div>
+            <button
+              type="button"
+              onClick={handleReset}
+              className="flex-shrink-0 flex items-center gap-1 text-xs text-destructive hover:text-destructive/80 transition-colors"
+            >
+              <RefreshCw className="h-3 w-3" />
+              Retry
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={handleReset}
-            className="flex-shrink-0 flex items-center gap-1 text-xs text-destructive hover:text-destructive/80 transition-colors"
-          >
-            <RefreshCw className="h-3 w-3" />
-            Retry
-          </button>
+          {/* Show restore option as alternative when import fails */}
+          {savedData && (
+            <button
+              type="button"
+              onClick={handleRestore}
+              className="flex items-center gap-2 text-xs font-medium text-violet-700 hover:text-violet-900 bg-violet-50 hover:bg-violet-100 border border-violet-200 px-3 py-2 rounded-lg transition-colors w-full justify-center"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              {t('importRestoreTitle')} ({savedData.name})
+            </button>
+          )}
         </div>
       )}
 
