@@ -246,6 +246,13 @@ const CVForm = ({ onCVGenerated, onPhotoChange, isGenerating, setIsGenerating, t
 
       const data = await response.json();
       if (data.success && data.cv) {
+        // Save form data so the user can restore it later (e.g. after downloading the PDF)
+        try {
+          localStorage.setItem('curriculai_lastFormData', JSON.stringify({
+            ...formData,
+            savedAt: Date.now(),
+          }));
+        } catch {}
         onCVGenerated(data.cv);
         toast.success(t('cvGenerated'));
       } else {

@@ -95,6 +95,10 @@ const translations = {
     importFillManually: 'Fill manually instead',
     importReset: 'Import another file',
     importOrDivider: 'or start from scratch',
+    importRestoreTitle: 'Restore my last CV',
+    importRestoreDesc: 'Your last CV data was saved on',
+    importRestoreBtn: 'Restore',
+    importRestoreSuccess: 'Your last CV data has been restored!',
 
     updateCV: 'Update CV',
     updateCVDesc: 'Upload your existing CV and just add your latest activities — we\'ll merge them in for you.',
@@ -339,6 +343,10 @@ const translations = {
     importError: 'Impossible d\'extraire les informations. Réessayez ou remplissez manuellement.',
     importFillManually: 'Remplir manuellement',
     importReset: 'Importer un autre fichier',
+    importRestoreTitle: 'Restaurer mon dernier CV',
+    importRestoreDesc: 'Vos dernières données ont été sauvegardées le',
+    importRestoreBtn: 'Restaurer',
+    importRestoreSuccess: 'Vos données ont été restaurées !',
 
     updateCV: 'Mettre à jour',
     updateCVDesc: 'Importez votre CV existant et ajoutez simplement vos dernières activités — nous les intégrerons pour vous.',
@@ -584,6 +592,10 @@ const translations = {
     importError: 'No se pudo extraer la información. Inténtalo de nuevo o rellena manualmente.',
     importFillManually: 'Rellenar manualmente',
     importReset: 'Importar otro archivo',
+    importRestoreTitle: 'Restaurar mi último CV',
+    importRestoreDesc: 'Tus últimos datos fueron guardados el',
+    importRestoreBtn: 'Restaurar',
+    importRestoreSuccess: '¡Tus datos han sido restaurados!',
 
     updateCV: 'Actualizar CV',
     updateCVDesc: 'Sube tu CV existente y añade solo tus últimas actividades — las integraremos por ti.',
@@ -829,6 +841,10 @@ const translations = {
     importError: 'تعذّر استخراج المعلومات. حاول مرة أخرى أو ملأ النموذج يدوياً.',
     importFillManually: 'ملء يدوي',
     importReset: 'استيراد ملف آخر',
+    importRestoreTitle: 'استعادة سيرتي الأخيرة',
+    importRestoreDesc: 'تم حفظ بياناتك في',
+    importRestoreBtn: 'استعادة',
+    importRestoreSuccess: 'تم استعادة بياناتك!',
 
     updateCV: 'تحديث السيرة',
     updateCVDesc: 'ارفع سيرتك الذاتية الحالية وأضف فقط آخر أنشطتك — سنقوم بدمجها من أجلك.',
