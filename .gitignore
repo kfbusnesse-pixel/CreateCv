@@ -1,0 +1,46 @@
+# ── Secrets & environment variables ─────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Dependencies ─────────────────────────────────────────────────────────────
+node_modules/
+.pnp
+.pnp.js
+
+# ── Build outputs ────────────────────────────────────────────────────────────
+dist/
+build/
+.expo/
+.expo-shared/
+web-build/
+
+# ── Logs ─────────────────────────────────────────────────────────────────────
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ── OS files ─────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Editor files ─────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ── Replit internal files ────────────────────────────────────────────────────
+.replit
+replit.nix
+.local/
+.cache/
+.upm/
+.config/
+
+# ── Temporary files ──────────────────────────────────────────────────────────
+tmp/
+temp/
+*.tmp
